@@ -3,3 +3,9 @@
 
 /* Fill the available viewport, with scrolling fallback for large text or many apps. */
 #home:not([hidden]){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:max(16px,env(safe-area-inset-bottom))}#home #grid{flex:1;align-content:stretch;min-height:0}#home #grid .tile{min-height:var(--tile-min,80px);min-width:0;align-content:center;justify-items:center;font-size:clamp(16px,4vw,32px)}#home #grid .tile .emoji{font-size:var(--dynamic-icon,38px);line-height:1.1}#home #grid .tile img{width:var(--dynamic-photo,64px);height:var(--dynamic-photo,64px);max-width:100%}#home #date:empty,#home #greeting:empty{display:none}
+
+/* VH: larger logo, responsive header spacing */
+.vh-logo{box-sizing:border-box;width:120px!important;height:120px!important;padding:6px!important;border-radius:20px!important}
+.vh-heading{min-height:120px;padding:0 132px 0 12px}
+.titleLine{min-height:120px;padding:0 132px 0 12px}
+#home h1{min-height:120px;padding:0 132px 0 12px}

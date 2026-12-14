@@ -1,4 +1,4 @@
-const VERSION='1.5.2';
+const VERSION='1.5.3';
 self.addEventListener('install',()=>{});
 self.addEventListener('message',e=>{if(e.data==='ACTIVATE')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
