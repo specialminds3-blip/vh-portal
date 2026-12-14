@@ -1,2 +1,2 @@
-# vh-portal
-vh-portal
+# Vores Hverdag – Portal 1.4.0
+Upload filerne til roden af vh-portal. Tre tryk på VH-logoet åbner administration; standardkode 1234. Lokale indstillinger og eksisterende AES-backups understøttes fortsat. Egne ikonbilleder vises ikke længere. Eksisterende AES-links bevares, indtil administrator vælger Skift AES-links til VH og gemmer. Opret og publicér de nye repositories først. Ur og dato beholder vh-klokken. Telefon.html er uændret. Opdatering aktiveres på forsiden via service worker. Portalen kræver internet. Pinkoden er en lokal betjeningsbarriere, ikke sikker autentifikation.
