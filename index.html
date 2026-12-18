@@ -67,7 +67,7 @@ window.addEventListener('message',e=>{
     const d=e.data;
     if(!d || !['VH_TTS_START','VH_TTS_STOP'].includes(d.type))return;
     // Kun portalens egne VH-apps må benytte broen.
-    try{const u=new URL(e.source.location.href);if(u.origin!==location.origin || !/^\/vh-(beskeder|billeder|telefon|klokken|vejr|netvaerk|vejledning|radio)(?:\/|$)/.test(u.pathname))return;}catch(err){return;}
+    try{const u=new URL(e.source.location.href);if(u.origin!==location.origin || !/^\/vh-(beskeder|billeder|telefon|klokken|vejr|netvaerk|vejledning|radio|fjernsyn)(?:\/|$)/.test(u.pathname))return;}catch(err){return;}
     if(d.type==='VH_TTS_START')vhCancelName();
     if(d.type==='VH_TTS_STOP'){if(vhSpeechOwner?.id===d.id)vhStopSpeech();return;}
     if(typeof d.id!=='string' || typeof d.text!=='string' || !d.text.trim())return;
