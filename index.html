@@ -174,7 +174,7 @@ function collectLostAdmin(){
 function callLostNumber(number){
  const n=normalLostNumber(number);if(!n)return;
  const a=document.createElement('a');
- a.href=/Android/i.test(navigator.userAgent)?'intent:tel:'+n+'#Intent;scheme=tel;action=android.intent.action.CALL;end':'tel:'+n;
+ a.href=/Android/i.test(navigator.userAgent)?'intent:'+n+'#Intent;scheme=tel;action=android.intent.action.CALL;end':'tel:'+n;
  a.target='_top';document.body.append(a);a.click();a.remove();
 }
 $('lostTest').onclick=()=>{
