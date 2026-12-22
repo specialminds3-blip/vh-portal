@@ -49,7 +49,12 @@
 #vhVideo-dialog .vh-video-screen{width:min(100%,850px);margin:auto;min-height:0}
 #vhVideo-dialog h2{font-size:clamp(28px,6vw,48px);line-height:1.15;margin:12px 0}
 #vhVideo-dialog button{width:100%;margin:12px 0 0;padding:16px;min-height:58px;font-size:clamp(20px,4vw,32px);font-weight:bold;color:white}
-#vhVideo-answer{background:#21834e}#vhVideo-decline,#vhVideo-cancel,#vhVideo-hangup{background:#b42b37}#vhVideo-play{background:#2469a8}
+#vhVideo-answer{background:#21834e}#vhVideo-decline,#vhVideo-cancel,#vhVideo-hangup{background:#b42b37}
+#vhVideo-dialog .vh-video-answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,3vw,24px);width:min(100%,520px,85dvh);margin:18px auto 0}
+#vhVideo-dialog .vh-video-answer-grid button{margin:0;min-height:0;aspect-ratio:1/1;border-radius:22px;display:grid;place-items:center;font-size:clamp(22px,5vw,42px);padding:8px;line-height:1.1}
+#vhVideo-audioHint{font-size:clamp(16px,3vw,22px);font-weight:bold;text-align:center;margin:10px 0 0;color:#19354a}
+#vhVideo-remote[role=button]{cursor:pointer;outline:3px solid #fff;outline-offset:-3px}
+#vhVideo-remote[role=button]:focus-visible{outline:4px solid #ffcf38;outline-offset:-4px}
 .vh-video-avatar{display:grid;place-items:center;overflow:hidden;background:#dce9e7;color:#205745;font-weight:bold;border-radius:20px;aspect-ratio:1;width:min(34vw,190px);font-size:clamp(42px,8vw,72px);margin:8px auto}
 .vh-video-avatar img{width:100%;height:100%;object-fit:cover}
 #vhVideo-dialog .vh-video-stage{position:relative;background:#172534;overflow:hidden;border-radius:14px;width:100%;height:min(58dvh,520px)}
@@ -62,9 +67,13 @@
 #vhVideoDetails .vh-video-contact .vh-video-avatar{width:48px;margin:0;border-radius:8px;font-size:22px;flex-shrink:0}
 #vhVideoDetails .vh-video-note{font-size:14px;line-height:1.4;color:#526778}
 #vhVideoDetails button.vh-video-action{width:100%;margin:5px 0;min-height:44px}
+#vhVideoDetails .vh-video-qr-panel{padding:14px 10px;margin:6px 0 12px;border:1px solid #ccd7e0;border-radius:12px;background:#f4f7fa;text-align:center}
+#vhVideoDetails .vh-video-qr-panel canvas{display:block;width:min(100%,340px);height:auto;margin:8px auto;background:#fff;image-rendering:pixelated}
+#vhVideoDetails .vh-video-qr-panel p{font-size:15px;line-height:1.45;margin:8px 0;color:#203040}
+
 #vhVideo-feedback{font-size:15px;color:#245a42;overflow-wrap:anywhere}
 #vhVideo-status{font-weight:bold;font-size:16px}
-@media (orientation:landscape) and (max-height:450px){#vhVideo-dialog h2{font-size:26px;margin:6px 0}#vhVideo-dialog .vh-video-avatar{width:84px;font-size:32px}#vhVideo-dialog button{min-height:44px;padding:9px;margin-top:8px;font-size:20px}#vhVideo-dialog .vh-video-stage{height:56dvh}}
+@media (orientation:landscape) and (max-height:450px){#vhVideo-dialog h2{font-size:26px;margin:6px 0}#vhVideo-dialog .vh-video-avatar{width:84px;font-size:32px}#vhVideo-dialog button{min-height:44px;padding:9px;margin-top:8px;font-size:20px}#vhVideo-dialog .vh-video-stage{height:56dvh}#vhVideo-dialog .vh-video-answer-grid{width:min(100%,400px,80dvh);margin-top:10px}#vhVideo-dialog .vh-video-answer-grid button{min-height:0;margin:0;font-size:clamp(22px,4vw,36px)}}
 </style></head><body><main id="home"><button type="button" class="vh-logo" id="trigger" aria-label="Administration: tre tryk"><img src="vh-logo.png" alt="VH"></button><h1 id="portalTitle">Portal</h1><div id="greeting"></div><div id="date"></div><div class="grid" id="grid"></div><footer id="lostFooter" hidden><button type="button" id="lostOpen">Har du fundet denne telefon?</button></footer></main><section id="viewer" hidden><header><button id="back">🏠 Tilbage</button><strong id="name"></strong></header><iframe id="frame" title="Valgt hjælpemiddel" allow="autoplay; camera; microphone; fullscreen" allowfullscreen></iframe></section><main id="admin" hidden><h1>Administration</h1><p id="notice" role="alert"></p><section class="app-card"><div class="app-summary"><button type="button" class="app-toggle" id="appearanceToggle" aria-expanded="false" aria-controls="appearanceBody">Portalens udseende</button><button type="button" id="appearanceArrow" aria-label="Fold ud" aria-controls="appearanceBody">▾</button></div><div class="app-body" id="appearanceBody" hidden><label>Portalens overskrift<input id="titleText" maxlength="60"></label><label>Knapstørrelse <select id="tileSize"><option value="small">Små</option><option value="medium">Mellemstore</option><option value="large">Store</option></select></label><label>Baggrundsfarve <input id="background" type="color"></label><label><input id="speak" type="checkbox"> Læs knappens navn op</label><label><input id="compact" type="checkbox"> Udnyt hele skærmens bredde</label><label>Kolonner <select id="cols"><option>1</option><option>2</option><option>3</option></select></label><label><input id="showDate" type="checkbox"> Vis dato</label><label><input id="showClock" type="checkbox"> Vis ur</label><label><input id="showGreeting" type="checkbox"> Vis velkomsthilsen</label><label>Personlig hilsen (tom = automatisk)<input id="greetingText" maxlength="100"></label></div></section><h2>Apps</h2><p>Sæt flueben ved de apps, der skal vises. Tryk på appens navn for flere indstillinger.</p><div id="editApps"></div><details class="app-card" id="lostDetails"><summary class="backup-summary">Mistet telefon</summary><div class="app-body">
 <label><input type="checkbox" id="lostEnabled"> Vis diskret kontaktknap på forsiden</label>
 <label>Kontaktpersonens navn (valgfrit)<input id="lostContact" maxlength="60" autocomplete="off"></label>
@@ -88,7 +97,7 @@
 </div></details><details class="app-card" id="backupDetails"><summary class="backup-summary">Avancerede indstillinger</summary><div class="app-body"><details class="app-card" id="orientationDetails"><summary class="backup-summary">Skærmretning</summary><div class="app-body">
 <label>Enhedstype<select id="deviceProfile"><option value="auto">Automatisk registrering</option><option value="phone">Telefon</option><option value="tablet">Tablet</option></select></label><p id="deviceDetected" class="orientationHelp"></p><div id="orientationOptions"></div><button type="button" id="resetOrientations">Nulstil alle til standard</button>
 <p class="orientationHelp">Standard: Telefon = lodret, undtagen Fjernsyn. Tablet = vandret. Vælg en fast retning for hver app, hvis du ønsker noget andet.</p>
-</div></details><fieldset><legend>Administrationskode</legend><label>Ny kode (mindst fire cifre; tom = uændret)<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label></fieldset><h3>Sikkerhedskopi</h3><p>Gem senest gemte portalindstillinger i en fil, fx til en ny telefon eller tablet. Appenes egne billeder, videoer, kontaktpersoner, indstillinger for Mistet telefon, videoopkaldslinks og pinkoden medfølger ikke.</p><div class="actions"><button id="export">Eksportér indstillinger</button><button id="import">Importér indstillinger</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details><div class="actions"><button class="primary" id="save">Gem og afslut</button><button id="cancel">Annuller</button></div><footer>Portal · 1.7.2</footer></main><dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button type="button" id="closeLogin">Annuller</button></div></form></dialog>
+</div></details><fieldset><legend>Administrationskode</legend><label>Ny kode (mindst fire cifre; tom = uændret)<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label></fieldset><h3>Sikkerhedskopi</h3><p>Gem senest gemte portalindstillinger i en fil, fx til en ny telefon eller tablet. Appenes egne billeder, videoer, kontaktpersoner, indstillinger for Mistet telefon, videoopkaldslinks og pinkoden medfølger ikke.</p><div class="actions"><button id="export">Eksportér indstillinger</button><button id="import">Importér indstillinger</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details><div class="actions"><button class="primary" id="save">Gem og afslut</button><button id="cancel">Annuller</button></div><footer>Portal · 1.7.4</footer></main><dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button type="button" id="closeLogin">Annuller</button></div></form></dialog>
 <dialog id="lostDialog" aria-labelledby="lostTitle">
  <h2 id="lostTitle">Har du fundet telefonen?</h2>
  <form id="lostChallenge">
@@ -110,8 +119,10 @@
  <section id="vhVideo-incoming" class="vh-video-screen" hidden>
   <div id="vhVideo-callerPhoto" class="vh-video-avatar" aria-hidden="true"></div>
   <h2 id="vhVideo-incomingTitle">Du har et videoopkald</h2>
-  <button id="vhVideo-answer" type="button">Besvar opkald</button>
-  <button id="vhVideo-decline" type="button">Afvis</button>
+  <div class="vh-video-answer-grid">
+   <button id="vhVideo-answer" type="button">Besvar</button>
+   <button id="vhVideo-decline" type="button">Afvis</button>
+  </div>
  </section>
  <section id="vhVideo-connecting" class="vh-video-screen" hidden>
   <h2>Forbinder …</h2><p id="vhVideo-connectingText">Starter kamera og mikrofon.</p>
@@ -120,7 +131,7 @@
  <section id="vhVideo-active" class="vh-video-screen" hidden>
   <h2 id="vhVideo-activeTitle">Videosamtale</h2>
   <div class="vh-video-stage"><video id="vhVideo-remote" autoplay playsinline></video><video id="vhVideo-local" autoplay playsinline muted></video></div>
-  <button id="vhVideo-play" type="button" hidden>Aktivér lyd og video</button>
+  <p id="vhVideo-audioHint" role="status" hidden>Tryk på videobilledet for at aktivere lyden.</p>
   <button id="vhVideo-hangup" type="button">Afslut opkald</button>
  </section>
 </dialog><script>

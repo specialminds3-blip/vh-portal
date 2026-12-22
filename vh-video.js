@@ -5,9 +5,9 @@
 const $=id=>document.getElementById('vhVideo-'+id);
 const byId=id=>document.getElementById(id);
 const STORE='vh-portal-video-inbound-v1',VERSION='vh-inbound-0.2',MAX_CONTACTS=12;
-const DEFAULT_URL=new URL('../vh-videotelefon-test/',location.href).href;
+const DEFAULT_URL=new URL('../vh-videotelefon/',location.href).href;
 let peer=null,call=null,localStream=null,state='idle',generation=0,timeout=null,ringTimer=null,audio=null,ready=false,ringSpeech=false,retryTimer=null,attempts=0,activeContact=null,verifyPending=null,libraryPromise=null,connectGeneration=0,unloading=false;
-let config=null,loading=false;
+let config=null,loading=false,playRetryTimer=null;
 const seenNonces=new Map(),keyValid=k=>typeof k==='string'&&/^[a-f0-9]{32}$/.test(k);
 const randomKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
 const secure=!!(window.isSecureContext&&window.crypto?.subtle&&window.crypto?.getRandomValues);
@@ -76,6 +76,56 @@ async function copyLink(field,button){
   button.textContent='Link kopieret';setTimeout(()=>button.textContent='Kopiér link',2000);
  }catch(e){field.focus();field.select();feedback('Markér og kopiér linket manuelt.')}
 }
+
+// QR-koder genereres lokalt. Kontaktens hemmelige link sendes aldrig til
+// en ekstern QR-tjeneste eller gemmes i et billede på en server.
+let qrLibraryPromise=null;
+function loadQrLibrary(){
+ if(typeof qrcode==='function')return Promise.resolve();
+ if(qrLibraryPromise)return qrLibraryPromise;
+ qrLibraryPromise=new Promise((resolve,reject)=>{
+  const tag=document.createElement('script');tag.src=new URL('./qrcode.js',location.href).href;tag.integrity='sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k';tag.async=true;tag.referrerPolicy='no-referrer';
+  let timer=setTimeout(()=>{tag.remove();reject(Error('Timeout'))},12000);
+  tag.onload=()=>{clearTimeout(timer);if(typeof qrcode==='function')resolve();else{tag.remove();reject(Error('QR-biblioteket kunne ikke indlæses.'))}};
+  tag.onerror=()=>{clearTimeout(timer);tag.remove();reject(Error('QR-biblioteket kunne ikke indlæses.'))};
+  document.head.append(tag);
+ }).catch(e=>{qrLibraryPromise=null;throw e});
+ return qrLibraryPromise;
+}
+function makeQrCanvas(link){
+ const qr=qrcode(0,'M');
+ qr.addData(link,'Byte');qr.make();
+ const n=qr.getModuleCount(),quiet=4,scale=Math.max(4,Math.floor(560/(n+quiet*2)));
+ const canvas=document.createElement('canvas'),size=(n+quiet*2)*scale;
+ canvas.width=canvas.height=size;
+ canvas.setAttribute('role','img');canvas.setAttribute('aria-label','QR-kode med det personlige opkaldslink');
+ const ctx=canvas.getContext('2d');if(!ctx)throw Error('QR-koden kan ikke vises.');
+ ctx.imageSmoothingEnabled=false;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,size,size);
+ ctx.fillStyle='#000000';
+ for(let row=0;row<n;row++)for(let col=0;col<n;col++)if(qr.isDark(row,col))ctx.fillRect((col+quiet)*scale,(row+quiet)*scale,scale,scale);
+ return canvas;
+}
+function appendQrControl(detail,field){
+ const panel=document.createElement('div');panel.className='vh-video-qr-panel';panel.hidden=true;
+ let request=0;
+ const toggle=makeButton('Vis QR-kode',async()=>{
+  const token=++request;
+  if(!panel.hidden){panel.hidden=true;panel.replaceChildren();toggle.textContent='Vis QR-kode';toggle.setAttribute('aria-expanded','false');return}
+  panel.hidden=false;toggle.textContent='Skjul QR-kode';toggle.setAttribute('aria-expanded','true');
+  panel.textContent='Danner QR-kode …';
+  try{
+   await loadQrLibrary();
+   if(request!==token||panel.hidden||!panel.isConnected)return;
+   const canvas=makeQrCanvas(field.value);
+   const instruction=document.createElement('p');instruction.textContent='Scan koden med telefonens kamera. Åbn linket, og del det privat via SMS, hvis det skal videresendes.';
+   const warning=document.createElement('p');warning.textContent='Koden giver adgang til at ringe til tabletten. Del den kun med den pågældende kontakt.';
+   panel.replaceChildren(canvas,instruction,warning);
+  }catch(e){if(request===token&&!panel.hidden)panel.textContent='QR-koden kunne ikke vises. Prøv igen, eller brug Kopiér link.'}
+ },'vh-video-action');
+ toggle.setAttribute('aria-expanded','false');
+ detail.append(toggle,panel);
+}
+
 function renderAdmin(expandedId){
  $('add').disabled=config.contacts.length>=MAX_CONTACTS;
  const list=$('contacts');list.replaceChildren();
@@ -86,6 +136,7 @@ function renderAdmin(expandedId){
   const field=document.createElement('input');field.type='text';field.readOnly=true;field.value=accessLink(c);field.setAttribute('aria-label','Personligt link til '+c.name);
   detail.append(label('Personligt opkaldslink',field));
   const copy=makeButton('Kopiér link',()=>copyLink(field,copy),'primary vh-video-action');detail.append(copy);
+  appendQrControl(detail,field);
   if(navigator.share){detail.append(makeButton('Del link',async()=>{try{await navigator.share({title:'VH Videoopkald',url:field.value})}catch(e){if(e.name!=='AbortError')feedback('Deling mislykkedes. Kopiér linket i stedet.')}},'vh-video-action'))}
   const editName=document.createElement('input');editName.type='text';editName.maxLength=60;editName.value=c.name;
   const editPhoto=document.createElement('input');editPhoto.type='file';editPhoto.accept='image/*';
@@ -175,7 +226,37 @@ function sayCaller(c){
  }catch(e){ringSpeech=false}
 }
 function startRing(c){prepareAudio();chime();ringTimer=setInterval(chime,2500);sayCaller(c)}
-function releaseMedia(){if(localStream)for(const track of localStream.getTracks())track.stop();localStream=null;$('local').srcObject=null;$('remote').srcObject=null;$('play').hidden=true}
+function resetPlaybackHint(){
+ $('audioHint').hidden=true;const v=$('remote');v.removeAttribute('role');v.removeAttribute('tabindex');v.removeAttribute('aria-label');
+}
+function playbackHint(){
+ $('audioHint').hidden=false;const v=$('remote');v.setAttribute('role','button');v.setAttribute('tabindex','0');v.setAttribute('aria-label','Aktivér lyd og video');
+}
+function playRemote(c,stream,retry=true){
+ if(!c||call!==c||$('remote').srcObject!==stream)return;
+ const v=$('remote');clearTimeout(playRetryTimer);playRetryTimer=null;
+ try{v.muted=false;v.defaultMuted=false;v.volume=1}catch(e){}
+ const valid=()=>call===c&&v.srcObject===stream;
+ const failed=()=>{
+  if(!valid())return;
+  clearTimeout(playRetryTimer);
+  if(retry)playRetryTimer=setTimeout(()=>playRemote(c,stream,false),350);
+  else playbackHint();
+ };
+ try{
+  const result=v.play();
+  if(result?.then)result.then(()=>{if(valid()){clearTimeout(playRetryTimer);playRetryTimer=null;resetPlaybackHint()}}).catch(failed);
+  else if(!v.paused)resetPlaybackHint();
+  // Some WebViews leave the playback promise pending indefinitely.
+  playRetryTimer=setTimeout(()=>{if(valid()&&v.paused){if(retry)playRemote(c,stream,false);else playbackHint()}},1800);
+ }catch(e){failed()}
+}
+// A separate button is not necessary. If autoplay is blocked, the picture
+// itself becomes the secondary control; the help text appears only then.
+$('remote').addEventListener('click',()=>{if(call&&state==='active')playRemote(call,$('remote').srcObject,false)});
+$('remote').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&call&&state==='active'&&!$('audioHint').hidden){e.preventDefault();playRemote(call,$('remote').srcObject,false)}});
+$('remote').addEventListener('playing',()=>{if(state==='active'){clearTimeout(playRetryTimer);playRetryTimer=null;resetPlaybackHint()}});
+function releaseMedia(){clearTimeout(playRetryTimer);playRetryTimer=null;if(localStream)for(const track of localStream.getTracks())track.stop();localStream=null;$('local').srcObject=null;$('remote').srcObject=null;resetPlaybackHint()}
 function view(next){
  state=next;
  for(const x of ['incoming','connecting','active'])$(x).hidden=x!==next;
@@ -224,12 +305,11 @@ function attachMedia(c){
   clearTimeout(timeout);timeout=null;stopRing();view('active');
   $('activeTitle').textContent='Samtale med '+(activeContact?.name||'pårørende');
   $('remote').srcObject=stream;$('local').srcObject=localStream;
-  $('remote').play().catch(()=>$('play').hidden=false);$('local').play().catch(()=>{});
+  playRemote(c,stream);$('local').play().catch(()=>{});
  });
  c.on('close',()=>{if(call===c)finish('Opkald afsluttet.',false)});
  c.on('error',()=>{if(call===c)finish('Forbindelsen blev afbrudt.')});
 }
-$('play').onclick=async()=>{try{await $('remote').play();$('play').hidden=true}catch(e){$('activeTitle').textContent='Tryk igen for at aktivere lyd og video.'}};
 $('answer').onclick=async()=>{
  if(state!=='incoming'||!call)return;
  const token=generation,c=call;stopRing();view('connecting');$('connectingText').textContent='Starter kamera og mikrofon.';armTimeout(45000,'Videosamtalen kunne ikke forbindes. Prøv igen.');
