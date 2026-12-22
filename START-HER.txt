@@ -1,0 +1,48 @@
+Vores Hverdag – portal 1.7.2: indgående videoopkald
+===================================================
+
+Baseret på portal 1.7.1 med kalenderstemmepåmindelse.
+Hvis du har lavet nyere portalændringer efter 1.7.1, brug ikke denne
+index.html uden først at få ændringerne flettet sammen.
+
+Upload/erstat følgende filer i roden af vh-portal:
+  index.html
+  sw.js
+  vh-video.js
+  peerjs.min.js
+  PEERJS-LICENSE.txt
+Bevar alle eksisterende ikoner, manifest, tema og øvrige filer.
+Ændr IKKE vh-videotelefon-test (skal stadig være version 0.2).
+
+På tabletten i Fully Kiosk/Chrome:
+1. Åbn Vores Hverdag og gå i admin med tre tryk på logoet.
+2. Fold Indgående videoopkald ud.
+3. Kontrollér adressen til pårørendes opkaldsside:
+   som standard https://DIT-GITHUB-NAVN.github.io/vh-videotelefon-test/
+   Ret den, hvis dit repository hedder noget andet.
+4. Tillad indgående videoopkald. Vælg evt. stemmebesked.
+5. Tryk Gem videoindstillinger.
+6. Opret dig selv som pårørende med navn og evt. billede.
+7. Kopiér dit NYE personlige opkaldslink og send til iPhone.
+8. Tryk Test ringelyd og Gem og afslut i portalens admin.
+9. Åbn radio eller en anden portalapp. Ring fra det nye link.
+10. Bekræft, at portalappen lukker, at videoopkaldet fylder skærmen,
+    og at Besvar, Afvis og Afslut opkald virker.
+11. Test også fra forsiden, fra kalender med oplæsning, fra mobildata,
+    efter Wi-Fi-udfald og efter genstart. Prøv senere med slukket skærm.
+
+Bemærk: Den aktive app lukkes helt ved et godkendt indgående opkald.
+Efter opkaldet vises forsiden (eller administrationen, hvis den allerede
+var åben). Tidligere app/medie genstartes ikke automatisk. Kalenderens
+stemmepåmindelse sættes på pause under opkald.
+Indstillinger og personlige links gemmes særskilt på enheden og medtages
+ikke i portalens indstillingssikkerhedskopi. Gamle standalone-testlinks
+skal ikke bruges til portalmodtageren.
+
+Funktionen er standard slået fra. PeerJS-biblioteket er lokalt i
+portalen (version 1.5.4, MIT-licens), og indlæses kun ved aktivering og
+mindst én kontakt. Offentlig PeerJS-signalserver bruges stadig.
+Dette er en prototype til test med fiktive kontakter. Ingen garanti
+for vækning af slukket skærm, baggrundsopkald, driftsstabilitet,
+identitetsverificering eller egnethed til egentlig borgerbrug endnu.
+Fully skal have Kamera og Mikrofon tilladt i Android og Web Content.
