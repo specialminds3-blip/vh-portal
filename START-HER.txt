@@ -1,3 +1,27 @@
+Vores Hverdag – portal 1.7.7: automatisk genforbindelse
+======================================================
+
+Erstat index.html, sw.js og vh-video.js i vh-portal.
+Øvrige filer er uændrede. Testfasens admin uden kode fortsætter.
+Kontakter, kontaktlinks og gemte indstillinger bevares.
+
+- Kontrollerer signalforbindelsen hvert 10. sekund, mens siden kører.
+- Automatisk genforsøg med stigende pauser op til 30 sekunder.
+- Ny registrering ved dvale på mindst 30 sekunder eller når internet vender tilbage.
+- Forsøger igen ved fastlåst registrering og genopretter også efter browserhistorik.
+- Fornyer signalforbindelsen hvert 10. minut i tomgang.
+- Planlagt genforbindelse afventer igangværende opkald.
+- Ingen automatiske opkald eller kameraaktivering.
+- Bevarer det eksisterende opkaldsformat og de personlige links.
+
+Opdater også den separate opkaldsside med VH Videotelefon 0.3.
+Test: Wi-Fi fra/til, skift mellem Wi-Fi og mobildata, lås iPhone i
+mindst ét minut, åbn siden igen og ring. Test også efter længere tomgang.
+iOS kan suspendere websider når skærmen er låst; genforbindelse sker
+når siden igen får lov til at køre. Ikke en garanti for baggrundsopkald.
+Ingen ændring af signalserver, autentifikation eller TURN-infrastruktur.
+
+Tidligere versionsnoter:
 Vores Hverdag – portal 1.7.6: testfase uden administrationskode
 =============================================================
 

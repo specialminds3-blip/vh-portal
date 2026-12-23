@@ -289,6 +289,7 @@ function finish(message='',close=true){
  if(!unloading&&wasBusy){
   // Tillad først andre stemmer og opdateringer igen, når opkaldet er lukket.
   try{offerUpdate();syncMessageReminder()}catch(e){}
+  setTimeout(()=>checkConnection(),0);
  }
 }
 function armTimeout(ms,message){clearTimeout(timeout);timeout=setTimeout(()=>finish(message),ms)}
@@ -318,8 +319,7 @@ $('answer').onclick=async()=>{
   if(token===generation){
    // Vis den konkrete fejl, så det også er muligt at finde tilladelsesproblemer.
    const message=e?.name==='NotAllowedError'?'Kamera eller mikrofon blev afvist. Kontrollér enhedens tilladelser.':'Kunne ikke starte kamera og mikrofon.';
-   ++generation;clearTimeout(timeout);stopRing();call=null;try{c.close()}catch(e){}releaseMedia();
-   $('connectingText').textContent=message;feedback(message);
+   finish(message);
   }
  }
 };
@@ -363,52 +363,90 @@ function loadPeer(){
  }).catch(e=>{libraryPromise=null;throw e});
  return libraryPromise;
 }
-function retry(p){
- if(peer!==p||retryTimer||!eligible()||unloading)return;
- const delay=Math.min(15000,1000*Math.pow(2,Math.min(attempts++,4)));
+function disabledStatus(){return !config?.enabled?'Indgående opkald er slået fra.':!secure?'HTTPS kræves.':'Tilføj mindst én pårørende.'}
+function peerId(){return tabletPeer(config.tablet)}
+function readyStatus(){return 'Klar til at modtage opkald'}
+function handleIncoming(p,c){incoming(p,c)}
+function onPeerUnavailable(){if(state!=='idle'&&state!=='active')finish('Opkaldet kunne ikke forbindes. Prøv igen.')}
+// Watchdog: PeerJS' heartbeat er ikke en bekræftelse på, at serveren kan modtage opkald.
+const CHECK_MS=10000, CONNECT_TIMEOUT=20000, WAKE_MS=30000, RENEW_MS=600000;
+let connectionStarted=0, connectedAt=0, lastCheck=Date.now(), hiddenAt=0, renewPending=false;
+function socketHealthy(p){
+ if(!p||p.destroyed||p.disconnected||!p.open)return false;
+ try{return typeof p.socket?._wsOpen==='function'?p.socket._wsOpen():true}catch(e){return false}
+}
+function busyConnection(){return state!=='idle'||!!verifyPending}
+function retry(p, conflict=false){
+ if(peer!==p||retryTimer||!eligible()||unloading||navigator.onLine===false)return;
+ const delay=conflict?30000:Math.min(30000,1000*Math.pow(2,Math.min(attempts++,5)));
  retryTimer=setTimeout(()=>{
-  retryTimer=null;if(peer!==p||ready||!eligible())return;
-  try{if(p&&!p.destroyed&&p.disconnected)p.reconnect();else if(!isBusy())connect()}
-  catch(e){if(!isBusy())connect()}
+  retryTimer=null;if(peer!==p||!eligible()||unloading)return;
+  if(busyConnection()){renewPending=true;return}
+  if(ready&&socketHealthy(p))return;
+  connect();
  },delay);
 }
 async function connect(){
+ if(busyConnection()){renewPending=true;return}
  destroyPeer();
- if(!eligible()){status(!config.enabled?'Indgående opkald er slået fra.':!secure?'HTTPS kræves.':'Tilføj mindst én pårørende.');return}
- const token=++connectGeneration;loading=true;status('Forbinder …');
+ if(!eligible()){status(disabledStatus());return}
+ if(unloading)return;
+ if(navigator.onLine===false){status('Ingen internetforbindelse – venter …');return}
+ renewPending=false;
+ const token=++connectGeneration;loading=true;connectedAt=0;connectionStarted=Date.now();status('Forbinder …');
  try{
   await loadPeer();if(token!==connectGeneration||!eligible()||unloading)return;
-  const p=new Peer(tabletPeer(config.tablet),{debug:1});peer=p;loading=false;
-  p.on('open',()=>{if(peer!==p)return;ready=true;attempts=0;clearTimeout(retryTimer);retryTimer=null;status('Klar til at modtage opkald')});
-  p.on('call',c=>incoming(p,c));
+  if(navigator.onLine===false){loading=false;status('Ingen internetforbindelse – venter …');return}
+  const p=new Peer(peerId(),{debug:1,pingInterval:5000});peer=p;loading=false;
+  p.on('open',()=>{if(peer!==p)return;ready=true;attempts=0;connectedAt=Date.now();clearTimeout(retryTimer);retryTimer=null;status(readyStatus(),true)});
+  p.on('call',c=>handleIncoming(p,c));
   p.on('disconnected',()=>{if(peer!==p)return;ready=false;status('Forbindelse afbrudt – prøver igen');retry(p)});
-  p.on('close',()=>{if(peer!==p)return;ready=false;status('Ikke forbundet');if(isBusy())finish('Forbindelsen er lukket.');retry(p)});
+  p.on('close',()=>{if(peer!==p)return;ready=false;status('Ikke forbundet – prøver igen');if(state!=='idle')finish('Forbindelsen er lukket.');retry(p)});
   p.on('error',e=>{
    if(peer!==p)return;
-   if(e.type==='unavailable-id'){ready=false;status('Allerede åben på en anden enhed. Luk den anden side og tryk Genforbind.');clearTimeout(retryTimer);retryTimer=null;return}
-   if(isBusy()&&e.type!=='peer-unavailable')finish('Opkaldet kunne ikke forbindes. Prøv igen.');
-   if(p.destroyed||p.disconnected){ready=false;status('Forbindelsesfejl – prøver igen');retry(p)}
-   else status('Forbindelsesfejl. Tryk Genforbind.');
+   if(e.type==='peer-unavailable'){onPeerUnavailable();return}
+   // En signalserverfejl behøver ikke at afbryde en etableret WebRTC-samtale.
+   ready=false;
+   const conflict=e.type==='unavailable-id';
+   status(conflict?'Opkaldslinket er allerede i brug – prøver igen om lidt.':'Forbindelsesfejl – prøver igen');
+   if(conflict){clearTimeout(retryTimer);retryTimer=null}
+   retry(p,conflict);
   });
- }catch(e){if(token!==connectGeneration)return;loading=false;status('Kunne ikke indlæse opkaldstjenesten. Prøver igen.');retry(null)}
+ }catch(e){if(token!==connectGeneration)return;loading=false;status('Kunne ikke indlæse opkaldstjenesten – prøver igen');retry(null)}
+}
+function checkConnection(force=false){
+ const now=Date.now(),sleepGap=now-lastCheck>WAKE_MS;lastCheck=now;
+ if(!eligible()||unloading)return;
+ if(force||sleepGap)renewPending=true;
+ if(busyConnection())return; // Ingen planlagt genforbindelse under opkald.
+ if(navigator.onLine===false){ready=false;status('Ingen internetforbindelse – venter …');return}
+ if(loading){if(now-connectionStarted>CONNECT_TIMEOUT)connect();return}
+ if(retryTimer)return;
+ if(!peer||peer.destroyed||peer.disconnected||(ready&&!socketHealthy(peer))||(!ready&&now-connectionStarted>CONNECT_TIMEOUT)){connect();return}
+ if(!ready){if(renewPending||connectedAt>=connectionStarted)connect();return}
+ if(renewPending||now-connectedAt>RENEW_MS){connect();return}
 }
 function refreshReception(){
- if(!eligible()){destroyPeer();status(!config.enabled?'Indgående opkald er slået fra.':'Tilføj mindst én pårørende.');return}
- if(!peer&&!loading&&!retryTimer)connect();
+ if(!eligible()){destroyPeer();status(disabledStatus());return}
+ checkConnection();
 }
-function reconnect(){
+function reconnect(immediate=false){
  if(!eligible()){refreshReception();return}
- destroyPeer();attempts=0;status('Forbinder …');retryTimer=setTimeout(()=>{retryTimer=null;connect()},1000);
+ if(busyConnection()){renewPending=true;return}
+ destroyPeer();attempts=0;status('Forbinder …');
+ retryTimer=setTimeout(()=>{retryTimer=null;connect()},immediate?100:1000);
 }
-$('reconnect').onclick=reconnect;
-window.addEventListener('online',()=>{if(!ready&&!isBusy()&&!loading&&eligible())reconnect()});
+$('reconnect').onclick=()=>reconnect(true);
+window.addEventListener('offline',()=>{ready=false;status('Ingen internetforbindelse – venter …');renewPending=true;clearTimeout(retryTimer);retryTimer=null});
+window.addEventListener('online',()=>{if(!eligible()||unloading)return;clearTimeout(retryTimer);retryTimer=null;checkConnection(true)});
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden&&!ready&&!isBusy()&&!loading&&!retryTimer&&eligible())reconnect();
- // Behandl ikke en videosamtale som en portalapp og stop ikke automatisk,
- // når en almindelig kameratilladelsesdialog midlertidigt skjuler siden.
+ if(document.hidden){hiddenAt=Date.now();return}
+ const slept=hiddenAt&&Date.now()-hiddenAt>=WAKE_MS;hiddenAt=0;checkConnection(!!slept);
 });
+window.addEventListener('focus',()=>{if(!document.hidden)checkConnection()});
 window.addEventListener('pagehide',()=>{unloading=true;finish();destroyPeer()});
-window.addEventListener('pageshow',e=>{if(e.persisted){unloading=false;refreshReception()}});
+window.addEventListener('pageshow',e=>{unloading=false;if(e.persisted){renewPending=true;checkConnection(true)}else checkConnection()});
+setInterval(()=>checkConnection(),CHECK_MS);
 config=readConfig();window.VHVideo={isBusy,openAdmin};
 if(secure)refreshReception();else status('Videoopkald kræver HTTPS.');
 })();
