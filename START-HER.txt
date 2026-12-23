@@ -1,3 +1,25 @@
+Vores Hverdag – portal 1.7.6: testfase uden administrationskode
+=============================================================
+
+Baseret på portal 1.7.5. Erstat index.html og sw.js i vh-portal.
+Øvrige filer i pakken er uændrede.
+
+Nu åbner tre tryk på VH-logoet administrationen direkte, uden kode.
+Indstillingen gælder på alle enheder, når de har hentet den nye version.
+Den gemte administrationskode slettes ikke. Har den aldrig været ændret,
+er den stadig 1234. Andre apps' egne adgangskoder er ikke ændret.
+
+Når testfasen er afsluttet:
+1. Åbn index.html og find linjen: const REQUIRE_ADMIN_PIN = false;
+2. Skift false til true.
+3. Opdater versionsnummeret til en ny version i sw.js og i portalens footer.
+4. Upload index.html og sw.js til GitHub, og kontrollér opdatering på enhederne.
+
+Så kræves den eksisterende kode igen. Det er ikke nødvendigt at konfigurere
+hver enhed enkeltvis. Koden er en lokal betjeningsbeskyttelse, ikke et
+sikkerhedslogin. Under testfasen kan enhver med adgang til enheden åbne admin.
+
+Tidligere versionsnoter:
 Vores Hverdag – portal 1.7.5: nattepause til kalenderstemme
 ===========================================================
 
