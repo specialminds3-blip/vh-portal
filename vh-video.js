@@ -18,11 +18,18 @@ const secure=!!(window.isSecureContext&&window.crypto?.subtle&&window.crypto?.ge
 function validUrl(v){
  try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash?u.href:''}catch(e){return ''}
 }
+// Only local, optional SMS recipient; never part of the call identity or link.
+function normalSmsNumber(value){
+ const raw=typeof value==='string'?value.trim():'';
+ if(!raw)return '';
+ const number=raw.replace(/[\s().-]/g,'').replace(/^00/,'+');
+ return /^\+?\d{5,15}$/.test(number)?number:null;
+}
 function readConfig(){
  try{
   const c=JSON.parse(localStorage.getItem(STORE)||'null');
   if(c&&keyValid(c.tablet)&&Array.isArray(c.contacts)){
-   const contacts=c.contacts.filter(x=>x&&keyValid(x.id)&&keyValid(x.secret)&&typeof x.name==='string'&&x.name.trim()).slice(0,MAX_CONTACTS).map(x=>({id:x.id,secret:x.secret,name:x.name.trim().slice(0,60),photo:typeof x.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.photo)?x.photo:''}));
+   const contacts=c.contacts.filter(x=>x&&keyValid(x.id)&&keyValid(x.secret)&&typeof x.name==='string'&&x.name.trim()).slice(0,MAX_CONTACTS).map(x=>({id:x.id,secret:x.secret,name:x.name.trim().slice(0,60),phone:normalSmsNumber(x.phone)||'',photo:typeof x.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.photo)?x.photo:''}));
    return {tablet:c.tablet,enabled:c.enabled===true,voice:c.voice!==false,url:validUrl(c.url)||DEFAULT_URL,contacts};
   }
  }catch(e){}
@@ -211,6 +218,27 @@ async function copyLink(field,button){
  }catch(e){field.focus();field.select();feedback('Markér og kopiér linket manuelt.')}
 }
 
+// Open the native compose window only. Sending stays with the user.
+function smsUri(link,phone=''){
+ const number=normalSmsNumber(phone);
+ if(number===null)throw Error('Indtast et gyldigt telefonnummer, eller lad feltet stå tomt.');
+ const body='Hej! Du kan ringe til mig med videoopkald via Vores Hverdag ved at trykke på dette link:\n\n'+link;
+ // Apple's Messages app commonly uses a different SMS URI form than Android.
+ // Some iPads identify as Mac Safari, so also check touch capabilities.
+ const ios=/iPad|iPhone|iPod/i.test(navigator.userAgent||'')||
+  (/Mac/i.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+ const prefix=ios?'sms://'+number+';?&body=':'sms:'+number+'?body=';
+ return prefix+encodeURIComponent(body);
+}
+function sendSms(field,phoneField){
+ try{
+  const uri=smsUri(field.value,phoneField.value);
+  feedback('Hvis SMS-appen ikke åbner, kan du bruge Del link, Kopiér link eller QR-koden.');
+  // Synchronous navigation in the user gesture is important on mobile Safari.
+  window.location.href=uri;
+ }catch(e){feedback(e.message||'Kunne ikke åbne SMS-appen. Brug Kopiér link i stedet.');}
+}
+
 // QR-koder genereres lokalt. Kontaktens hemmelige link sendes aldrig til
 // en ekstern QR-tjeneste eller gemmes i et billede på en server.
 let qrLibraryPromise=null;
@@ -270,15 +298,20 @@ function renderAdmin(expandedId){
   const field=document.createElement('input');field.type='text';field.readOnly=true;field.value=accessLink(c);field.setAttribute('aria-label','Personligt link til '+c.name);
   detail.append(label('Personligt opkaldslink',field));
   const copy=makeButton('Kopiér link',()=>copyLink(field,copy),'primary vh-video-action');detail.append(copy);
+  const editPhone=document.createElement('input');editPhone.type='tel';editPhone.inputMode='tel';editPhone.maxLength=32;editPhone.autocomplete='off';editPhone.value=c.phone||'';editPhone.placeholder='Fx +45 12345678';
+  detail.append(label('Telefonnummer til SMS (valgfrit)',editPhone));
+  const smsHint=document.createElement('p');smsHint.className='vh-video-note';smsHint.textContent='Lad feltet stå tomt for at vælge modtager i SMS-appen. Gem nummeret med Gem kontakt nedenfor.';detail.append(smsHint);
+  const sms=makeButton('Send link som SMS',()=>sendSms(field,editPhone),'primary vh-video-action');detail.append(sms);
   appendQrControl(detail,field);
   if(navigator.share){detail.append(makeButton('Del link',async()=>{try{await navigator.share({title:'VH Videoopkald',url:field.value})}catch(e){if(e.name!=='AbortError')feedback('Deling mislykkedes. Kopiér linket i stedet.')}},'vh-video-action'))}
   const editName=document.createElement('input');editName.type='text';editName.maxLength=60;editName.value=c.name;
   const editPhoto=document.createElement('input');editPhoto.type='file';editPhoto.accept='image/*';
   detail.append(label('Navn',editName),label('Udskift billede',editPhoto));
-  const edit=makeButton('Gem navn og billede',async()=>{
+  const edit=makeButton('Gem kontakt',async()=>{
    const value=editName.value.trim();if(!value){feedback('Skriv et navn.');return}
+   const phone=normalSmsNumber(editPhone.value);if(phone===null){feedback('Indtast et gyldigt telefonnummer, eller lad feltet stå tomt.');editPhone.focus();return}
    edit.disabled=true;
-   try{const photo=editPhoto.files[0]?await photoFromFile(editPhoto.files[0]):c.photo;if(replaceContact(c.id,x=>({...x,name:value,photo}))){renderAdmin(c.id);feedback('Kontakt gemt.')}}
+   try{const photo=editPhoto.files[0]?await photoFromFile(editPhoto.files[0]):c.photo;if(replaceContact(c.id,x=>({...x,name:value,phone,photo}))){renderAdmin(c.id);feedback('Kontakt gemt.')}}
    catch(e){feedback(e.message||'Kunne ikke gemme billedet.')}finally{edit.disabled=false}
   },'vh-video-action');detail.append(edit);
   if(c.photo)detail.append(makeButton('Fjern billede',()=>{if(replaceContact(c.id,x=>({...x,photo:''}))){renderAdmin(c.id);feedback('Billede fjernet.')}},'vh-video-action'));
@@ -299,11 +332,13 @@ $('addForm').onsubmit=async e=>{
  const name=$('newName').value.trim();
  if(!name||config.contacts.length>=MAX_CONTACTS)return;
  if(!secure){feedback('Videoopkald kræver en HTTPS-adresse.');return}
+ const phone=normalSmsNumber($('newPhone')?.value||'');
+ if(phone===null){feedback('Indtast et gyldigt telefonnummer, eller lad feltet stå tomt.');$('newPhone')?.focus();return}
  $('add').disabled=true;
  try{
   const photo=await photoFromFile($('newPhoto').files[0]);
-  const c={id:randomKey(),secret:randomKey(),name,photo};
-  if(saveConfig({...config,contacts:[...config.contacts,c]})){$('addForm').reset();renderAdmin(c.id);feedback('Kontakt oprettet. Kopiér linket, og send det til '+name+'.');refreshReception()}
+  const c={id:randomKey(),secret:randomKey(),name,phone,photo};
+  if(saveConfig({...config,contacts:[...config.contacts,c]})){$('addForm').reset();renderAdmin(c.id);feedback('Kontakt oprettet. Send det personlige opkaldslink til '+name+'.');refreshReception()}
  }catch(e){feedback(e.message||'Kunne ikke oprette kontakten.')}
  finally{$('add').disabled=config.contacts.length>=MAX_CONTACTS}
 };
