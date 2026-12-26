@@ -1,4 +1,4 @@
-// VH Videoopkald - portalmodtager med valgfri udgående forsøgsfunktion.
+// VH Videoopkald - indgående og udgående opkald.
 // Begge retninger bruger det eksisterende VH Videotelefon-opkaldsformat.
 (function(){
 'use strict';
@@ -9,6 +9,7 @@ const DEFAULT_URL=new URL('../vh-videotelefon/',location.href).href;
 let peer=null,call=null,localStream=null,state='idle',generation=0,timeout=null,ringTimer=null,audio=null,ready=false,ringSpeech=false,retryTimer=null,attempts=0,activeContact=null,verifyPending=null,libraryPromise=null,connectGeneration=0,unloading=false;
 let config=null,loading=false,playRetryTimer=null;
 let outgoingConfig=null,outgoingPeer=null,outgoingAttempt=null;
+// Behold det oprindelige lagernavn, så eksisterende kontakter og valg ikke går tabt.
 const OUT_STORE='vh-portal-video-outgoing-test-v1';
 // An old cached HTML page must still be able to receive calls during an update.
 const outgoingAvailable=!!($('outEnabled')&&$('outForm')&&$('picker')&&$('pickerList'));
@@ -49,7 +50,11 @@ function accessLink(c){const u=new URL(config.url);u.hash=new URLSearchParams({r
 function eligible(){return !!(secure&&config?.enabled&&config.contacts.length)}
 function isBusy(){return state!=='idle'}
 function openAdmin(){
+ closeScanner();
  byId('vhVideoDetails').open=false;
+ for(const id of ['inDirection','outDirection','inSettings'])if($(id))$(id).open=false;
+ if($('settingsFeedback'))$('settingsFeedback').textContent='';
+ if($('outLinkFeedback'))$('outLinkFeedback').textContent='';
  $('enabled').checked=config.enabled;$('voice').checked=config.voice;$('relativeUrl').value=config.url;
  feedback();renderAdmin();if(outgoingAvailable){outFeedback();renderOutgoingAdmin();}
 }
@@ -79,7 +84,11 @@ function photoFromFile(file){
 // Separate outgoing storage; never touch incoming identities or links.
 function parseOutgoingLink(value){
  try{
-  const u=new URL(String(value).trim());
+  const raw=String(value).trim();
+  // Tillad også en kopieret SMS med et enkelt opkaldslink.
+  const links=(raw.match(/https:\/\/[^\s<>"']+/gi)||[]).filter(x=>x.includes('#role=relative'));
+  const text=/^https:\/\/[^\s]+$/i.test(raw)?raw:links.length===1?links[0]:raw;
+  const u=new URL(text);
   if(u.protocol!=='https:'||u.username||u.password||u.search)return null;
   const h=new URLSearchParams(u.hash.slice(1));
   if(h.get('role')!=='relative')return null;
@@ -124,19 +133,121 @@ function checkedTarget(value,otherId){
  if(outgoingConfig.contacts.some(c=>c.id!==otherId&&c.contact===target.contact))throw Error('Dette opkaldslink er allerede tilføjet.');
  return target;
 }
+// QR-læsning sker på enheden; kamera og billeder sendes ikke til en server.
+let decoderPromise=null,scanToken=0,scanStream=null,scanTimer=null,scanTarget=null;
+function loadDecoder(){
+ if(typeof window.jsQR==='function')return Promise.resolve(window.jsQR);
+ if(decoderPromise)return decoderPromise;
+ decoderPromise=new Promise((resolve,reject)=>{
+  const tag=document.createElement('script');tag.src=new URL('./jsQR.js?v=1.4.0',location.href).href;
+  const timeout=setTimeout(()=>{tag.remove();reject(Error('QR-læseren kunne ikke indlæses. Prøv igen eller indsæt linket.'))},12000);
+  tag.onload=()=>{clearTimeout(timeout);if(typeof window.jsQR==='function')resolve(window.jsQR);else{tag.remove();reject(Error('QR-læseren kunne ikke indlæses.'))}};
+  tag.onerror=()=>{clearTimeout(timeout);tag.remove();reject(Error('QR-læseren kunne ikke indlæses. Prøv igen eller indsæt linket.'))};
+  document.head.append(tag);
+ }).catch(e=>{decoderPromise=null;throw e});
+ return decoderPromise;
+}
+function stopScanMedia(){
+ ++scanToken;clearTimeout(scanTimer);scanTimer=null;
+ if(scanStream)for(const track of scanStream.getTracks())track.stop();
+ scanStream=null;const preview=$('scanPreview');if(preview){preview.srcObject=null;preview.hidden=true}
+}
+function closeScanner(){
+ stopScanMedia();scanTarget=null;
+ const dialog=$('scanDialog');if(dialog?.open)dialog.close();
+}
+function scanMessage(message){if($('scanStatus'))$('scanStatus').textContent=message}
+function putLink(value,field,id,statusField){
+ const target=checkedTarget(value,id);field.value=target.link;
+ if(statusField)statusField.textContent='Opkaldslink klar. Udfyld navnet og gem kontakten.';
+ return target;
+}
+async function pasteLink(field,id,statusField){
+ try{
+  if(!navigator.clipboard?.readText)throw Error('Hold fingeren på feltet Opkaldslink og vælg Indsæt.');
+  const value=await navigator.clipboard.readText();
+  putLink(value,field,id,statusField);
+ }catch(e){field.focus();if(statusField)statusField.textContent=e.name==='NotAllowedError'?'Hold fingeren på feltet Opkaldslink og vælg Indsæt.':(e.message||'Indsæt linket manuelt i feltet.')}
+}
+function decodeImage(decoder,source,width,height,limit=1200){
+ if(!width||!height)return null;
+ const scale=Math.min(1,limit/Math.max(width,height)),canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(source,0,0,canvas.width,canvas.height);
+ const data=ctx.getImageData(0,0,canvas.width,canvas.height);
+ return decoder(data.data,data.width,data.height,{inversionAttempts:'attemptBoth'})?.data||null;
+}
+function acceptScan(value){
+ if(!scanTarget)return false;
+ try{const {field,id,statusField}=scanTarget;putLink(value,field,id,statusField);closeScanner();return true}
+ catch(e){scanMessage(e.message+' Prøv en anden QR-kode.');return false}
+}
+async function startScanCamera(){
+ if(!scanTarget||!$('scanDialog')?.open)return;
+ stopScanMedia();const token=scanToken;
+ $('scanStart').hidden=true;scanMessage('Starter kameraet …');
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Kameraet er ikke tilgængeligt.');
+  // Request the camera directly from the click; only video, never microphone.
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  if(token!==scanToken||!scanTarget){for(const track of stream.getTracks())track.stop();return}
+  scanStream=stream;const preview=$('scanPreview');preview.srcObject=stream;preview.hidden=false;await preview.play();
+  const decoder=await loadDecoder();
+  if(token!==scanToken||!scanTarget)return;
+  scanMessage('Hold QR-koden i kameraets billede.');
+  const frame=()=>{
+   if(token!==scanToken||!scanTarget)return;
+   try{if(preview.readyState>=2){
+    const value=decodeImage(decoder,preview,preview.videoWidth,preview.videoHeight,1000);
+    if(value&&acceptScan(value))return;
+   }}catch(e){scanMessage('Kameraet kan ikke læses. Vælg et billede af QR-koden.');stopScanMedia();$('scanStart').hidden=false;return}
+   scanTimer=setTimeout(frame,250);
+  };frame();
+ }catch(e){if(token!==scanToken)return;stopScanMedia();$('scanStart').hidden=false;scanMessage('Kamera eller QR-læser kunne ikke startes. Kontrollér kameratilladelsen, vælg et QR-billede, eller indsæt linket manuelt.')}
+}
+function openScanner(field,id,statusField){
+ if(!$('scanDialog')){if(statusField)statusField.textContent='Indsæt opkaldslinket manuelt.';return}
+ closeScanner();scanTarget={field,id,statusField};$('scanImage').value='';$('scanDialog').showModal();startScanCamera();
+}
+if($('scanDialog')){
+ $('scanClose').onclick=closeScanner;
+ $('scanStart').onclick=startScanCamera;
+ $('scanDialog').addEventListener('cancel',e=>{e.preventDefault();closeScanner()});
+ $('scanDialog').addEventListener('close',()=>{if(!$('scanDialog').open&&scanTarget){stopScanMedia();scanTarget=null}});
+ $('scanImage').addEventListener('change',async()=>{
+  const file=$('scanImage').files[0];if(!file||!scanTarget)return;
+  stopScanMedia();const token=scanToken;$('scanStart').hidden=false;scanMessage('Læser QR-koden i billedet …');
+  if(!file.type.startsWith('image/')||file.size>30*1024*1024){scanMessage('Vælg et billede på højst 30 MB.');return}
+  const url=URL.createObjectURL(file);
+  try{
+   const decoder=await loadDecoder(),img=new Image();
+   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Billedet kunne ikke åbnes.'));img.src=url});
+   if(token!==scanToken||!scanTarget)return;
+   const value=decodeImage(decoder,img,img.naturalWidth,img.naturalHeight,1400)||decodeImage(decoder,img,img.naturalWidth,img.naturalHeight,2400);
+   if(value){acceptScan(value)}else scanMessage('Ingen QR-kode fundet. Prøv med et skarpere billede, tættere på QR-koden.');
+  }catch(e){if(token===scanToken)scanMessage(e.message||'Billedet kunne ikke læses.')}
+  finally{URL.revokeObjectURL(url);if(token===scanToken)$('scanImage').value=''}
+ });
+}
 function renderOutgoingAdmin(expandedId){
  $('outEnabled').checked=outgoingConfig.enabled;
- $('outOptions').hidden=!outgoingConfig.enabled;
+ $('outOptions').hidden=false;
+ if($('outCount'))$('outCount').textContent=contactCount(outgoingConfig.contacts.length)+' · '+(outgoingConfig.enabled?'Slået til':'Slået fra');
  $('outAdd').disabled=outgoingConfig.contacts.length>=MAX_CONTACTS;
  const list=$('outContacts');list.replaceChildren();
+ if(!outgoingConfig.contacts.length){const p=document.createElement('p');p.className='vh-video-note';p.textContent='Ingen kontakter endnu.';list.append(p)}
  for(const c of outgoingConfig.contacts){
   const detail=document.createElement('details');detail.className='vh-video-contact';detail.open=c.id===expandedId;
   const summary=document.createElement('summary'),avatar=document.createElement('span'),name=document.createElement('span');
   avatar.className='vh-video-avatar';paintAvatar(avatar,c);name.textContent=c.name;summary.append(avatar,name);detail.append(summary);
   const editName=document.createElement('input');editName.type='text';editName.maxLength=60;editName.value=c.name;
-  const editLink=document.createElement('input');editLink.type='url';editLink.autocomplete='off';editLink.spellcheck=false;editLink.value=c.link;
+  const editLink=document.createElement('input');editLink.type='text';editLink.inputMode='url';editLink.autocomplete='off';editLink.spellcheck=false;editLink.value=c.link;
   const editPhoto=document.createElement('input');editPhoto.type='file';editPhoto.accept='image/*';
-  detail.append(label('Navn',editName),label('Personligt opkaldslink',editLink),label('Udskift billede',editPhoto));
+  detail.append(label('Navn',editName));
+  const buttons=document.createElement('div');buttons.className='vh-video-action-grid';
+  const linkStatus=document.createElement('p');linkStatus.className='vh-video-copied';linkStatus.setAttribute('role','status');
+  buttons.append(makeButton('Scan ny QR-kode',()=>openScanner(editLink,c.id,linkStatus),'primary'),makeButton('Indsæt kopieret link',()=>pasteLink(editLink,c.id,linkStatus)));
+  detail.append(buttons,label('Opkaldslink',editLink),linkStatus,label('Udskift billede',editPhoto));
   const edit=makeButton('Gem kontakt',async()=>{
    try{
     const name=editName.value.trim();if(!name)throw Error('Skriv et navn.');
@@ -150,7 +261,7 @@ function renderOutgoingAdmin(expandedId){
   if(c.photo)detail.append(makeButton('Fjern billede',()=>{
    if(saveOutgoing({...outgoingConfig,contacts:outgoingConfig.contacts.map(x=>x.id===c.id?{...x,photo:''}:x)})){renderOutgoingAdmin(c.id);outFeedback('Billede fjernet.')}
   },'vh-video-action'));
-  detail.append(makeButton('Fjern udgående kontakt',()=>{
+  detail.append(makeButton('Fjern kontakt',()=>{
    if(!confirm('Vil du fjerne '+c.name+' fra udgående opkald?'))return;
    if(saveOutgoing({...outgoingConfig,contacts:outgoingConfig.contacts.filter(x=>x.id!==c.id)})){renderOutgoingAdmin();outFeedback('Kontakt fjernet fra denne enhed.')}
   },'danger vh-video-action'));list.append(detail);
@@ -158,25 +269,27 @@ function renderOutgoingAdmin(expandedId){
 }
 if(outgoingAvailable){
 $('outEnabled').onchange=()=>{
- // Save explicitly to match the existing video settings. Hide details until enabled is saved.
- if($('outEnabled').checked!==outgoingConfig.enabled)outFeedback('Tryk Gem valg for udgående opkald.');
- else outFeedback();
+ const enabled=$('outEnabled').checked;
+ if(saveOutgoing({...outgoingConfig,enabled})){
+  renderOutgoingAdmin();outFeedback(enabled?'Videoopkald er slået til. Knappen vises, når du har en kontakt.':'Videoopkald er slået fra. Dine kontakter er bevaret.');
+ }else $('outEnabled').checked=outgoingConfig.enabled;
 };
-$('outSave').onclick=()=>{
- if(saveOutgoing({...outgoingConfig,enabled:$('outEnabled').checked})){renderOutgoingAdmin();outFeedback(outgoingConfig.enabled?'Udgående opkald aktiveret. Tilføj en kontakt nedenfor.':'Udgående opkald slået fra. Kontakterne er bevaret.')}
-};
+if($('outSave'))$('outSave').onclick=()=>$('outEnabled').onchange();
+$('outScan')?.addEventListener('click',()=>openScanner($('outLink'),null,$('outLinkFeedback')));
+$('outPaste')?.addEventListener('click',()=>pasteLink($('outLink'),null,$('outLinkFeedback')));
+$('outLink').addEventListener('input',()=>{if($('outLinkFeedback'))$('outLinkFeedback').textContent=''});
 $('outForm').onsubmit=async e=>{
- e.preventDefault();if(!outgoingConfig.enabled||outgoingConfig.contacts.length>=MAX_CONTACTS)return;
+ e.preventDefault();if(outgoingConfig.contacts.length>=MAX_CONTACTS)return;
  $('outAdd').disabled=true;
  try{
   const name=$('outName').value.trim();if(!name)throw Error('Skriv et navn.');
   const target=checkedTarget($('outLink').value);
   if(!secure)throw Error('Videoopkald kræver HTTPS.');
   const photo=await photoFromFile($('outPhoto').files[0]);
-  if(!outgoingConfig.enabled||outgoingConfig.contacts.length>=MAX_CONTACTS)return;
+  if(outgoingConfig.contacts.length>=MAX_CONTACTS)return;
   checkedTarget(target.link);
   const c={id:randomKey(),name,photo,...target};
-  if(saveOutgoing({...outgoingConfig,contacts:[...outgoingConfig.contacts,c]})){$('outForm').reset();renderOutgoingAdmin();outFeedback('Kontakt tilføjet. Videoopkald vises på portalens forside.')}
+  if(saveOutgoing({...outgoingConfig,enabled:true,contacts:[...outgoingConfig.contacts,c]})){$('outForm').reset();if($('outLinkFeedback'))$('outLinkFeedback').textContent='';renderOutgoingAdmin();outFeedback('Kontakt oprettet. Videoopkald vises nu på portalens forside.')}
  }catch(e){outFeedback(e.message||'Kunne ikke tilføje kontakten.')}
  finally{$('outAdd').disabled=outgoingConfig.contacts.length>=MAX_CONTACTS}
 };
@@ -233,7 +346,7 @@ function smsUri(link,phone=''){
 function sendSms(field,phoneField){
  try{
   const uri=smsUri(field.value,phoneField.value);
-  feedback('Hvis SMS-appen ikke åbner, kan du bruge Del link, Kopiér link eller QR-koden.');
+  feedback('Hvis SMS-appen ikke åbner, kan du bruge QR-koden eller vælge Kopiér eller del link på anden måde.');
   // Synchronous navigation in the user gesture is important on mobile Safari.
   window.location.href=uri;
  }catch(e){feedback(e.message||'Kunne ikke åbne SMS-appen. Brug Kopiér link i stedet.');}
@@ -279,8 +392,8 @@ function appendQrControl(detail,field){
    await loadQrLibrary();
    if(request!==token||panel.hidden||!panel.isConnected)return;
    const canvas=makeQrCanvas(field.value);
-   const instruction=document.createElement('p');instruction.textContent='Scan koden med telefonens kamera. Åbn linket, og del det privat via SMS, hvis det skal videresendes.';
-   const warning=document.createElement('p');warning.textContent='Koden giver adgang til at ringe til tabletten. Del den kun med den pågældende kontakt.';
+   const instruction=document.createElement('p');instruction.textContent='På en anden Vores Hverdag-portal: Vælg “Hvem kan denne enhed ringe til?” og “Scan QR-kode”. På en almindelig mobil: Scan med kameraet, og åbn linket.';
+   const warning=document.createElement('p');warning.textContent='Koden giver adgang til at ringe til denne enhed. Del den kun med den pågældende kontakt.';
    panel.replaceChildren(canvas,instruction,warning);
   }catch(e){if(request===token&&!panel.hidden)panel.textContent='QR-koden kunne ikke vises. Prøv igen, eller brug Kopiér link.'}
  },'vh-video-action');
@@ -288,33 +401,39 @@ function appendQrControl(detail,field){
  detail.append(toggle,panel);
 }
 
+function contactCount(n){return n===0?'Ingen kontakter':n===1?'1 kontakt':n+' kontakter'}
 function renderAdmin(expandedId){
+ $('enabled').checked=config.enabled;
+ if($('inCount'))$('inCount').textContent=contactCount(config.contacts.length)+' · '+(config.enabled?'Slået til':'Slået fra');
  $('add').disabled=config.contacts.length>=MAX_CONTACTS;
  const list=$('contacts');list.replaceChildren();
- if(!config.contacts.length){const p=document.createElement('p');p.className='note';p.textContent='Ingen pårørende endnu.';list.append(p)}
+ if(!config.contacts.length){const p=document.createElement('p');p.className='note';p.textContent='Ingen kontakter endnu.';list.append(p)}
  for(const c of config.contacts){
   const detail=document.createElement('details');detail.className='vh-video-contact';detail.open=c.id===expandedId;
   const summary=document.createElement('summary'),avatar=document.createElement('span'),name=document.createElement('span');avatar.className='vh-video-avatar';paintAvatar(avatar,c);name.textContent=c.name;summary.append(avatar,name);detail.append(summary);
   const field=document.createElement('input');field.type='text';field.readOnly=true;field.value=accessLink(c);field.setAttribute('aria-label','Personligt link til '+c.name);
-  detail.append(label('Personligt opkaldslink',field));
-  const copy=makeButton('Kopiér link',()=>copyLink(field,copy),'primary vh-video-action');detail.append(copy);
+  const hint=document.createElement('p');hint.className='vh-video-note';hint.textContent='Giv '+c.name+' adgang til at ringe til denne enhed:';detail.append(hint);
+  appendQrControl(detail,field);
   const editPhone=document.createElement('input');editPhone.type='tel';editPhone.inputMode='tel';editPhone.maxLength=32;editPhone.autocomplete='off';editPhone.value=c.phone||'';editPhone.placeholder='Fx +45 12345678';
   detail.append(label('Telefonnummer til SMS (valgfrit)',editPhone));
-  const smsHint=document.createElement('p');smsHint.className='vh-video-note';smsHint.textContent='Lad feltet stå tomt for at vælge modtager i SMS-appen. Gem nummeret med Gem kontakt nedenfor.';detail.append(smsHint);
   const sms=makeButton('Send link som SMS',()=>sendSms(field,editPhone),'primary vh-video-action');detail.append(sms);
-  appendQrControl(detail,field);
-  if(navigator.share){detail.append(makeButton('Del link',async()=>{try{await navigator.share({title:'VH Videoopkald',url:field.value})}catch(e){if(e.name!=='AbortError')feedback('Deling mislykkedes. Kopiér linket i stedet.')}},'vh-video-action'))}
+  const more=document.createElement('details');more.className='vh-video-settings';const moreSummary=document.createElement('summary');moreSummary.textContent='Kopiér eller del link på anden måde';more.append(moreSummary,label('Personligt opkaldslink',field));
+  const copy=makeButton('Kopiér link',()=>copyLink(field,copy),'primary vh-video-action');more.append(copy);
+  if(navigator.share){more.append(makeButton('Del link',async()=>{try{await navigator.share({title:'VH Videoopkald',url:field.value})}catch(e){if(e.name!=='AbortError')feedback('Deling mislykkedes. Kopiér linket i stedet.')}},'vh-video-action'))}
+  detail.append(more);
+  const settings=document.createElement('details');settings.className='vh-video-settings';const settingsSummary=document.createElement('summary');settingsSummary.textContent='Rediger eller fjern kontakt';settings.append(settingsSummary);
   const editName=document.createElement('input');editName.type='text';editName.maxLength=60;editName.value=c.name;
   const editPhoto=document.createElement('input');editPhoto.type='file';editPhoto.accept='image/*';
-  detail.append(label('Navn',editName),label('Udskift billede',editPhoto));
+  settings.append(label('Navn',editName),label('Udskift billede',editPhoto));
+  const phoneHint=document.createElement('p');phoneHint.className='vh-video-note';phoneHint.textContent='Hvis du ændrer telefonnummeret ovenfor, kan du gemme det her.';settings.append(phoneHint);
   const edit=makeButton('Gem kontakt',async()=>{
    const value=editName.value.trim();if(!value){feedback('Skriv et navn.');return}
    const phone=normalSmsNumber(editPhone.value);if(phone===null){feedback('Indtast et gyldigt telefonnummer, eller lad feltet stå tomt.');editPhone.focus();return}
    edit.disabled=true;
    try{const photo=editPhoto.files[0]?await photoFromFile(editPhoto.files[0]):c.photo;if(replaceContact(c.id,x=>({...x,name:value,phone,photo}))){renderAdmin(c.id);feedback('Kontakt gemt.')}}
    catch(e){feedback(e.message||'Kunne ikke gemme billedet.')}finally{edit.disabled=false}
-  },'vh-video-action');detail.append(edit);
-  if(c.photo)detail.append(makeButton('Fjern billede',()=>{if(replaceContact(c.id,x=>({...x,photo:''}))){renderAdmin(c.id);feedback('Billede fjernet.')}},'vh-video-action'));
+  },'vh-video-action');settings.append(edit);
+  if(c.photo)settings.append(makeButton('Fjern billede',()=>{if(replaceContact(c.id,x=>({...x,photo:''}))){renderAdmin(c.id);feedback('Billede fjernet.')}},'vh-video-action'));
   const actions=document.createElement('div');actions.className='actions';
   actions.append(makeButton('Nyt link',()=>{
    if(!confirm('Det gamle opkaldslink virker ikke længere. Vil du oprette et nyt?'))return;
@@ -323,7 +442,7 @@ function renderAdmin(expandedId){
    if(!confirm('Vil du fjerne '+c.name+' og tilbagekalde opkaldslinket?'))return;
    if(saveConfig({...config,contacts:config.contacts.filter(x=>x.id!==c.id)})){renderAdmin();feedback('Adgang fjernet.');refreshReception()}
   },'danger'));
-  detail.append(actions);list.append(detail);
+  settings.append(actions);detail.append(settings);list.append(detail);
  }
 
 }
@@ -338,7 +457,7 @@ $('addForm').onsubmit=async e=>{
  try{
   const photo=await photoFromFile($('newPhoto').files[0]);
   const c={id:randomKey(),secret:randomKey(),name,phone,photo};
-  if(saveConfig({...config,contacts:[...config.contacts,c]})){$('addForm').reset();renderAdmin(c.id);feedback('Kontakt oprettet. Send det personlige opkaldslink til '+name+'.');refreshReception()}
+  if(saveConfig({...config,enabled:true,contacts:[...config.contacts,c]})){$('addForm').reset();renderAdmin(c.id);feedback('Kontakt oprettet. Vælg Vis QR-kode eller Send link som SMS ved '+name+' nedenfor.');$('contacts').querySelector('details[open]')?.scrollIntoView({block:'nearest'});refreshReception()}
  }catch(e){feedback(e.message||'Kunne ikke oprette kontakten.')}
  finally{$('add').disabled=config.contacts.length>=MAX_CONTACTS}
 };
@@ -363,11 +482,17 @@ async function verifyProof(c,m){
  return true;
 }
 
+$('enabled').onchange=()=>{
+ const enabled=$('enabled').checked;
+ if(saveConfig({...config,enabled})){renderAdmin();feedback(enabled?'Modtagelse af opkald er slået til.':'Modtagelse er slået fra. Dine kontakter er bevaret.');refreshReception()}
+ else $('enabled').checked=config.enabled;
+};
+function settingsFeedback(msg){if($('settingsFeedback'))$('settingsFeedback').textContent=msg;else feedback(msg)}
 $('save').onclick=()=>{
  const url=validUrl($('relativeUrl').value.trim());
- if(!url){feedback('Indtast et gyldigt HTTPS-link til pårørendes opkaldsside.');return}
- if(!saveConfig({...config,enabled:$('enabled').checked,voice:$('voice').checked,url})){return}
- renderAdmin();feedback('Videoindstillinger gemt.');refreshReception();
+ if(!url){settingsFeedback('Indtast et gyldigt HTTPS-link til pårørendes opkaldsside.');return}
+ if(!saveConfig({...config,voice:$('voice').checked,url})){settingsFeedback('Indstillingerne kunne ikke gemmes.');return}
+ renderAdmin();settingsFeedback('Ringeindstillinger gemt.');refreshReception();
 };
 function prepareAudio(){
  if(!eligible())return;
@@ -378,8 +503,8 @@ function chime(){
  try{const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=660;gain.gain.setValueAtTime(.16,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.4);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.42)}catch(e){}
 }
 $('sound').onclick=async()=>{
- try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error();audio=audio||new AC();await audio.resume();chime();feedback('Ringelyd aktiveret i denne session.')}
- catch(e){feedback('Ringelyden kunne ikke aktiveres. Aktivér stemmebesked og kontrollér lydstyrken.')}
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error();audio=audio||new AC();await audio.resume();chime();settingsFeedback('Ringelyd aktiveret i denne session.')}
+ catch(e){settingsFeedback('Ringelyden kunne ikke aktiveres. Aktivér stemmebesked og kontrollér lydstyrken.')}
 };
 document.addEventListener('pointerdown',prepareAudio,true);
 document.addEventListener('keydown',prepareAudio,true);
@@ -433,6 +558,7 @@ $('remote').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&ca
 $('remote').addEventListener('playing',()=>{if(state==='active'){clearTimeout(playRetryTimer);playRetryTimer=null;resetPlaybackHint()}});
 function releaseMedia(){clearTimeout(playRetryTimer);playRetryTimer=null;if(localStream)for(const track of localStream.getTracks())track.stop();localStream=null;$('local').srcObject=null;$('remote').srcObject=null;resetPlaybackHint()}
 function view(next){
+ closeScanner();
  state=next;
  for(const x of ['incoming','connecting','active'])$(x).hidden=x!==next;
  const d=$('dialog');
@@ -668,14 +794,18 @@ $('reconnect').onclick=()=>reconnect(true);
 window.addEventListener('offline',()=>{ready=false;status('Ingen internetforbindelse – venter …');renewPending=true;clearTimeout(retryTimer);retryTimer=null});
 window.addEventListener('online',()=>{if(!eligible()||unloading)return;clearTimeout(retryTimer);retryTimer=null;checkConnection(true)});
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){hiddenAt=Date.now();return}
+ if(document.hidden){
+  // A mobile file picker can temporarily hide the page. Stop video but retain the target so the selected QR image can be processed on return.
+  if(scanTarget){stopScanMedia();$('scanStart').hidden=false;scanMessage('Vælg et QR-billede, eller start kameraet igen.')}
+  hiddenAt=Date.now();return
+ }
  const slept=hiddenAt&&Date.now()-hiddenAt>=WAKE_MS;hiddenAt=0;checkConnection(!!slept);
 });
 window.addEventListener('focus',()=>{if(!document.hidden)checkConnection()});
-window.addEventListener('pagehide',()=>{unloading=true;closePicker();finish();destroyPeer()});
+window.addEventListener('pagehide',()=>{closeScanner();unloading=true;closePicker();finish();destroyPeer()});
 window.addEventListener('pageshow',e=>{unloading=false;if(e.persisted){renewPending=true;checkConnection(true)}else checkConnection()});
 setInterval(()=>checkConnection(),CHECK_MS);
-config=readConfig();outgoingConfig=readOutgoingConfig();window.VHVideo={isBusy,openAdmin,homeTile,pickerOpen};
+config=readConfig();outgoingConfig=readOutgoingConfig();window.VHVideo={isBusy,openAdmin,homeTile,pickerOpen,closeScanner};
 if(outgoingAvailable&&outgoingConfig.enabled&&outgoingConfig.contacts.length){try{render()}catch(e){}}
 if(secure)refreshReception();else status('Videoopkald kræver HTTPS.');
 })();

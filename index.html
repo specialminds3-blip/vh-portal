@@ -61,9 +61,9 @@
 #vhVideo-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center}
 #vhVideo-local{position:absolute;right:9px;bottom:9px;width:27%;aspect-ratio:4/3;max-height:36%;object-fit:cover;transform:scaleX(-1);border:2px solid white;border-radius:9px}
 #vhVideoDetails .vh-video-contact{border:1px solid #ccd7e0;border-radius:12px;padding:10px;margin:10px 0}
-#vhVideoDetails .vh-video-contact summary{display:flex;align-items:center;gap:12px;font-weight:bold;cursor:pointer;list-style:none;padding:6px 0}
-#vhVideoDetails .vh-video-contact summary::after{content:"▾";margin-left:auto}
-#vhVideoDetails .vh-video-contact[open] summary::after{content:"▴"}
+#vhVideoDetails .vh-video-contact>summary{display:flex;align-items:center;gap:12px;font-weight:bold;cursor:pointer;list-style:none;padding:6px 0}
+#vhVideoDetails .vh-video-contact>summary::after{content:"▾";margin-left:auto}
+#vhVideoDetails .vh-video-contact[open]>summary::after{content:"▴"}
 #vhVideoDetails .vh-video-contact .vh-video-avatar{width:48px;margin:0;border-radius:8px;font-size:22px;flex-shrink:0}
 #vhVideoDetails .vh-video-note{font-size:14px;line-height:1.4;color:#526778}
 #vhVideoDetails button.vh-video-action{width:100%;margin:5px 0;min-height:44px}
@@ -71,7 +71,38 @@
 #vhVideoDetails .vh-video-qr-panel canvas{display:block;width:min(100%,340px);height:auto;margin:8px auto;background:#fff;image-rendering:pixelated}
 #vhVideoDetails .vh-video-qr-panel p{font-size:15px;line-height:1.45;margin:8px 0;color:#203040}
 
-/* Valgfri videotelefon til udgående opkald. */
+
+/* Enkle videoindstillinger: de to retninger har hver sin fold-ud-menu. */
+#vhVideoDetails .vh-video-direction{border:1px solid #ccd7e0;border-radius:12px;margin:10px 0;background:#fff;overflow:hidden}
+#vhVideoDetails .vh-video-direction>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;padding:14px 12px;min-height:66px;background:#eef4f4;color:#20474c}
+#vhVideoDetails .vh-video-direction>summary::-webkit-details-marker,#vhVideoDetails .vh-video-contact>summary::-webkit-details-marker{display:none}
+#vhVideoDetails .vh-video-direction>summary::after{content:"▾";margin-left:auto;font-size:21px}
+#vhVideoDetails .vh-video-direction[open]>summary::after{content:"▴"}
+#vhVideoDetails .vh-video-direction>summary>span:first-child{font-size:26px;flex-shrink:0}
+#vhVideoDetails .vh-video-direction-title{font-size:17px;font-weight:bold;line-height:1.3}
+#vhVideoDetails .vh-video-direction-count{display:block;color:#526778;font-size:13px;font-weight:normal;margin-top:3px}
+#vhVideoDetails .vh-video-direction-body{padding:12px}
+#vhVideoDetails .vh-video-direction-body h3{margin:18px 0 8px;font-size:18px}
+#vhVideoDetails .vh-video-settings{border:1px solid #d5dfe6;border-radius:10px;padding:8px 10px;margin:14px 0}
+#vhVideoDetails .vh-video-settings>summary{cursor:pointer;font-size:15px;font-weight:bold;padding:7px 0;list-style:revert}
+#vhVideoDetails .vh-video-settings>summary::after{content:none}
+#vhVideoDetails .vh-video-activation{padding:10px 12px;background:#f4f7fa;border-radius:10px;margin:0 0 12px}
+#vhVideoDetails .vh-video-activation label{display:flex;align-items:center;gap:8px;margin:0;font-weight:bold;font-size:16px}
+#vhVideoDetails .vh-video-activation input{flex-shrink:0}
+#vhVideoDetails .vh-video-activation p{margin:8px 0 0}
+#vhVideoDetails .vh-video-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+#vhVideoDetails .vh-video-action-grid button{margin:0;min-height:50px;font-weight:bold;font-size:15px;padding:10px 8px}
+#vhVideoDetails .vh-video-contact .vh-video-action{overflow-wrap:anywhere}
+#vhVideoDetails .vh-video-copied{font-size:14px;color:#245a42}
+#vhVideoDetails p[role=status]:empty{display:none}
+#vhVideo-scanDialog{width:min(calc(100% - 24px),520px);max-width:100%;max-height:calc(100dvh - 24px);overflow:auto;padding:16px}
+#vhVideo-scanDialog h2{margin:4px 0 10px;font-size:22px}
+#vhVideo-scanDialog p{font-size:15px;line-height:1.4}
+#vhVideo-scanPreview{display:block;width:100%;max-height:45dvh;object-fit:contain;background:#14232a;border-radius:12px;margin:8px 0}
+#vhVideo-scanDialog button{width:100%;min-height:44px;margin:8px 0;font-weight:bold}
+#vhVideo-scanDialog input{font-size:15px}
+
+/* Videotelefon til udgående opkald. */
 #vhVideo-picker{position:fixed;inset:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border-radius:0;background:#edf3f7;color:#19354a;overflow:auto;text-align:center}
 #vhVideo-picker[open]{display:flex;flex-direction:column;align-items:center}
 #vhVideo-picker h2{font-size:clamp(28px,6vw,46px);margin:12px 0}
@@ -93,39 +124,69 @@
 <p class="orientationHelp">Kontaktvinduet lukker efter 30 sekunders inaktivitet. Kontaktoplysninger gemmes kun på denne enhed og medtages ikke i sikkerhedskopien. Brug kun et nummer, som kontaktpersonen har accepteret at dele.</p>
 <button type="button" id="lostTest">Test opkald</button><p id="lostAdminError" role="alert" style="color:#a32222"></p>
 </div></details><details class="app-card" id="vhVideoDetails"><summary class="backup-summary">Videoopkald</summary><div class="app-body">
-<h3>Indgående videoopkald</h3>
-<p id="vhVideo-status" role="status">Indgående videoopkald er slået fra.</p>
-<label><input id="vhVideo-enabled" type="checkbox"> Tillad indgående videoopkald</label>
-<label><input id="vhVideo-voice" type="checkbox"> Læs den pårørendes navn op ved opkald</label>
-<label>Adresse til pårørendes opkaldsside<input id="vhVideo-relativeUrl" type="url" autocomplete="off"></label>
-<p class="vh-video-note">Brug den adresse, hvor VH Videotelefon er installeret. Videoindstillinger og kontaktlinks gemmes særskilt på denne enhed og medtages ikke i portalens sikkerhedskopi.</p>
-<button type="button" class="primary vh-video-action" id="vhVideo-save">Gem videoindstillinger</button>
-<div class="actions"><button type="button" id="vhVideo-sound">Test ringelyd</button><button type="button" id="vhVideo-reconnect">Genforbind</button></div>
-<h3>Pårørende</h3><p class="vh-video-note">Opret én kontakt pr. pårørende. Kopiér det personlige opkaldslink og send det privat.</p>
-<form id="vhVideo-addForm"><label>Navn<input id="vhVideo-newName" maxlength="60" required></label><label>Telefonnummer til SMS (valgfrit)<input id="vhVideo-newPhone" type="tel" inputmode="tel" maxlength="32" autocomplete="off" placeholder="Fx +45 12345678"></label><label>Billede (valgfrit)<input id="vhVideo-newPhoto" type="file" accept="image/*"></label><button type="submit" class="primary vh-video-action" id="vhVideo-add">Tilføj pårørende</button></form>
-<p id="vhVideo-feedback" role="status"></p><div id="vhVideo-contacts"></div>
-<p class="vh-video-note">Testversion. Indgående opkald afbryder den aktive portalapp. Brug kun testkontakter, indtil drift og sikkerhed er færdigafprøvet.</p>
-<fieldset>
-<legend>Udgående videoopkald (forsøgsfunktion)</legend>
-<label><input id="vhVideo-outEnabled" type="checkbox"> Aktiver udgående videoopkald</label>
-<p class="vh-video-note">Når funktionen er gemt og mindst én kontakt er oprettet, vises Videoopkald som en ekstra knap nederst på forsiden. Du kan slå udgående opkald fra igen uden at ændre indgående opkald.</p>
-<button type="button" class="primary vh-video-action" id="vhVideo-outSave">Gem valg for udgående opkald</button>
-<div id="vhVideo-outOptions" hidden>
-<p class="vh-video-note">På den anden portal oprettes en pårørende til denne enhed. Kopiér det personlige opkaldslink derfra, og indsæt det her. Brug et særskilt link til hver enhed; del kun linket privat.</p>
-<form id="vhVideo-outForm">
-<label>Kontaktens navn<input id="vhVideo-outName" type="text" maxlength="60" required></label>
-<label>Kontaktens personlige opkaldslink<input id="vhVideo-outLink" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
-<label>Kontaktbillede (valgfrit)<input id="vhVideo-outPhoto" type="file" accept="image/*"></label>
-<button type="submit" class="primary vh-video-action" id="vhVideo-outAdd">Tilføj udgående kontakt</button>
-</form>
-<div id="vhVideo-outContacts"></div>
-</div>
-<p id="vhVideo-outFeedback" role="status"></p>
-</fieldset>
+<details class="vh-video-direction" id="vhVideo-inDirection">
+ <summary><span aria-hidden="true">📲</span><span class="vh-video-direction-title">Hvem kan ringe til denne enhed?<span class="vh-video-direction-count" id="vhVideo-inCount">Ingen kontakter</span></span></summary>
+ <div class="vh-video-direction-body">
+  <div class="vh-video-activation">
+   <label><input id="vhVideo-enabled" type="checkbox"> Tillad at modtage videoopkald</label>
+   <p id="vhVideo-status" role="status">Indgående opkald er slået fra.</p>
+  </div>
+  <h3>Opret en kontakt, der kan ringe hertil</h3>
+  <p class="vh-video-note">Opret fx en pårørende. Vis derefter personens QR-kode, eller send opkaldslinket som SMS.</p>
+  <form id="vhVideo-addForm">
+   <label>Navn<input id="vhVideo-newName" maxlength="60" required autocomplete="off" placeholder="Fx Peter"></label>
+   <label>Telefonnummer til SMS (valgfrit)<input id="vhVideo-newPhone" type="tel" inputmode="tel" maxlength="32" autocomplete="off" placeholder="Fx +45 12345678"></label>
+   <label>Billede (valgfrit)<input id="vhVideo-newPhoto" type="file" accept="image/*"></label>
+   <button type="submit" class="primary vh-video-action" id="vhVideo-add">Opret kontakt og opkaldslink</button>
+   <p class="vh-video-note">Når du opretter en kontakt, bliver modtagelse af opkald slået til.</p>
+  </form>
+  <p id="vhVideo-feedback" role="status"></p>
+  <h3>Personer, der kan ringe hertil</h3>
+  <div id="vhVideo-contacts"></div>
+  <details class="vh-video-settings" id="vhVideo-inSettings"><summary>Ringelyd og avancerede indstillinger</summary>
+   <label><input id="vhVideo-voice" type="checkbox"> Læs den pårørendes navn op ved opkald</label>
+   <label>Adresse til pårørendes opkaldsside<input id="vhVideo-relativeUrl" type="url" autocomplete="off"></label>
+   <p class="vh-video-note">Lad normalt denne adresse være uændret.</p>
+   <button type="button" class="primary vh-video-action" id="vhVideo-save">Gem ringeindstillinger</button>
+   <div class="actions"><button type="button" id="vhVideo-sound">Test ringelyd</button><button type="button" id="vhVideo-reconnect">Genforbind</button></div>
+   <p class="vh-video-note" id="vhVideo-settingsFeedback" role="status"></p>
+  </details>
+  <p class="vh-video-note">For at modtage opkald skal portalen være åben og enheden have internetforbindelse. Indgående opkald åbnes oven på den aktive portalapp.</p>
+ </div>
+</details>
+<details class="vh-video-direction" id="vhVideo-outDirection">
+ <summary><span aria-hidden="true">📹</span><span class="vh-video-direction-title">Hvem kan denne enhed ringe til?<span class="vh-video-direction-count" id="vhVideo-outCount">Ingen kontakter</span></span></summary>
+ <div class="vh-video-direction-body">
+  <div class="vh-video-activation">
+   <label><input id="vhVideo-outEnabled" type="checkbox"> Vis Videoopkald på forsiden</label>
+   <p class="vh-video-note">Knappen vises, når der er mindst én kontakt, og opkald er slået til.</p>
+  </div>
+  <div id="vhVideo-outOptions">
+   <h3>Opret en kontakt, der kan ringes til</h3>
+   <p class="vh-video-note">På den anden portal: Åbn “Hvem kan ringe til denne enhed?” og opret en kontakt til denne enhed. Scan QR-koden her, eller indsæt det modtagne link.</p>
+   <form id="vhVideo-outForm">
+    <label>Navn<input id="vhVideo-outName" type="text" maxlength="60" required autocomplete="off" placeholder="Fx Mor"></label>
+    <div class="vh-video-action-grid">
+     <button type="button" class="primary" id="vhVideo-outScan">Scan QR-kode</button>
+     <button type="button" id="vhVideo-outPaste">Indsæt kopieret link</button>
+    </div>
+    <label>Opkaldslink<input id="vhVideo-outLink" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scan eller indsæt link" required></label>
+    <p id="vhVideo-outLinkFeedback" class="vh-video-copied" role="status"></p>
+    <label>Billede (valgfrit)<input id="vhVideo-outPhoto" type="file" accept="image/*"></label>
+    <button type="submit" class="primary vh-video-action" id="vhVideo-outAdd">Opret kontakt</button>
+    <p class="vh-video-note">Når du opretter en kontakt, vises Videoopkald på portalens forside.</p>
+   </form>
+   <p id="vhVideo-outFeedback" role="status"></p>
+   <h3>Personer, denne enhed kan ringe til</h3>
+   <div id="vhVideo-outContacts"></div>
+  </div>
+ </div>
+</details>
+<p class="vh-video-note">Kontaktlinks giver adgang til videoopkald. Del dem kun privat. Kontaktpersoner og links gemmes på denne enhed og indgår ikke i portalens sikkerhedskopi.</p>
 </div></details><details class="app-card" id="backupDetails"><summary class="backup-summary">Avancerede indstillinger</summary><div class="app-body"><details class="app-card" id="orientationDetails"><summary class="backup-summary">Skærmretning</summary><div class="app-body">
 <label>Enhedstype<select id="deviceProfile"><option value="auto">Automatisk registrering</option><option value="phone">Telefon</option><option value="tablet">Tablet</option></select></label><p id="deviceDetected" class="orientationHelp"></p><div id="orientationOptions"></div><button type="button" id="resetOrientations">Nulstil alle til standard</button>
 <p class="orientationHelp">Standard: Telefon = lodret, undtagen Fjernsyn. Tablet = vandret. Vælg en fast retning for hver app, hvis du ønsker noget andet.</p>
-</div></details><fieldset><legend>Administrationskode</legend><p id="adminPinStatus"></p><label>Ny kode (mindst fire cifre; tom = uændret)<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label></fieldset><h3>Sikkerhedskopi</h3><p>Gem senest gemte portalindstillinger i en fil, fx til en ny telefon eller tablet. Appenes egne billeder, videoer, kontaktpersoner, indstillinger for Mistet telefon, videoopkaldslinks og pinkoden medfølger ikke.</p><div class="actions"><button id="export">Eksportér indstillinger</button><button id="import">Importér indstillinger</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details><div class="actions"><button class="primary" id="save">Gem og afslut</button><button id="cancel">Annuller</button></div><footer>Portal · 1.7.10</footer></main><dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button type="button" id="closeLogin">Annuller</button></div></form></dialog>
+</div></details><fieldset><legend>Administrationskode</legend><p id="adminPinStatus"></p><label>Ny kode (mindst fire cifre; tom = uændret)<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label></fieldset><h3>Sikkerhedskopi</h3><p>Gem senest gemte portalindstillinger i en fil, fx til en ny telefon eller tablet. Appenes egne billeder, videoer, kontaktpersoner, indstillinger for Mistet telefon, videoopkaldslinks og pinkoden medfølger ikke.</p><div class="actions"><button id="export">Eksportér indstillinger</button><button id="import">Importér indstillinger</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details><div class="actions"><button class="primary" id="save">Gem og afslut</button><button id="cancel">Annuller</button></div><footer>Portal · 1.7.11</footer></main><dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button type="button" id="closeLogin">Annuller</button></div></form></dialog>
 <dialog id="lostDialog" aria-labelledby="lostTitle">
  <h2 id="lostTitle">Har du fundet telefonen?</h2>
  <form id="lostChallenge">
@@ -142,6 +203,15 @@
   <button id="lostCall" type="button">☎ Ring til kontaktpersonen</button>
  </div>
  <button id="lostClose" type="button">Tilbage</button>
+</dialog>
+<dialog id="vhVideo-scanDialog" aria-labelledby="vhVideo-scanTitle">
+ <h2 id="vhVideo-scanTitle">Scan QR-kode</h2>
+ <p>Hold kameraet foran QR-koden på den anden enhed, eller vælg et billede af koden.</p>
+ <video id="vhVideo-scanPreview" playsinline muted autoplay hidden></video>
+ <p id="vhVideo-scanStatus" role="status">Starter kameraet …</p>
+ <button type="button" id="vhVideo-scanStart" class="primary" hidden>Start kamera</button>
+ <label>Vælg billede af QR-koden<input id="vhVideo-scanImage" type="file" accept="image/*"></label>
+ <button type="button" id="vhVideo-scanClose">Annuller</button>
 </dialog>
 <dialog id="vhVideo-picker" aria-labelledby="vhVideo-pickerTitle">
  <h2 id="vhVideo-pickerTitle">Hvem vil du ringe til?</h2>
@@ -359,7 +429,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 function clock(){const n=new Date(),h=n.getHours();$('greeting').textContent=settings.showGreeting?(settings.greetingText|| (h<5?'Godnat':h<10?'Godmorgen':h<17?'Goddag':h<22?'Godaften':'Godnat')+' ❤️'):'';$('date').textContent=[settings.showDate?n.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'}):'',settings.showClock?n.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):''].filter(Boolean).join(' · ')}function render(){setupHomeOrientation();$("portalTitle").textContent=settings.titleText||"Portal";document.body.style.background=settings.background;const rgb=settings.background.slice(1).match(/../g).map(x=>parseInt(x,16));$('home').style.setProperty('--home-text',(rgb[0]*299+rgb[1]*587+rgb[2]*114)/1000<140?'#ffffff':'#203040');$('home').classList.toggle('compact',settings.compact);const sizes={small:[80,28,44],medium:[110,38,64],large:[160,52,96]};const size=sizes[settings.tileSize]||sizes.medium;const grid=$('grid');['--tile-height','--icon-size','--photo-size'].forEach((k,i)=>grid.style.setProperty(k,size[i]+'px'));grid.replaceChildren();const visible=settings.apps.filter(a=>a.enabled);const videoTile=window.VHVideo?.homeTile?.();const count=visible.length+(videoTile?1:0);const columns=count<=2?1:Math.min(Number(settings.cols)||2,count);const rows=Math.max(1,Math.ceil(count/columns));grid.style.gridTemplateColumns=`repeat(${columns},minmax(0,1fr))`;grid.style.gridTemplateRows=`repeat(${rows},minmax(var(--tile-min),1fr))`;grid.style.setProperty("--tile-min",Math.min(size[0],80)+"px");grid.style.setProperty("--dynamic-icon",`clamp(${size[1]}px, ${Math.min(14,32/rows)}dvh, 100px)`);grid.style.setProperty("--dynamic-photo",`clamp(${size[2]}px, ${Math.min(18,38/rows)}dvh, 130px)`);for(const a of settings.apps.filter(a=>a.enabled)){const b=document.createElement('button');b.className='tile';b.style.background=a.color;const e=document.createElement('span');e.className='emoji';e.textContent=a.emoji;b.append(e,document.createTextNode(a.name));if(isMessageApp(a)){b.dataset.vhMessages="";b.dataset.vhName=a.name;const badge=document.createElement("span");badge.className="vh-message-badge";badge.textContent="Ny";badge.hidden=true;b.append(badge)}b.onclick=()=>{stopMessageReminder();if(isMessageApp(a))acknowledgeMessages();const target=new URL(a.url,location.href);vhPrepareAppSpeech(a,target);$('name').textContent=a.name;setupViewerOrientation(a);const shared=target.origin===location.origin&&/^\/vh-(?:telefon|klokken|vejr|netvaerk|vejledning|billeder|radio|beskeder|fjernsyn|musik|nyheder)(?:\/|$)/.test(target.pathname);const bar=$('viewer').querySelector('header');bar.hidden=shared;clearTimeout(window.vhHeaderTimer);if(shared){target.searchParams.set('vhPortal','1');window.vhHeaderTimer=setTimeout(()=>{if(!$('viewer').hidden)bar.hidden=false},6000)}$('frame').src=target.href;$('home').hidden=true;$('viewer').hidden=false};grid.append(b)}if(videoTile)grid.append(videoTile);const remainder=count%columns;if(remainder===1&&columns>1)grid.lastElementChild.style.gridColumn="1 / -1";else if(remainder>1&&columns>2){grid.style.gridTemplateColumns=`repeat(${columns*remainder},minmax(0,1fr))`;[...grid.children].forEach((b,i)=>b.style.gridColumn=`span ${i>=count-remainder?columns:remainder}`)}if(!grid.children.length)grid.textContent='Ingen apps valgt.';clock();paintMessageNotice();renderLost()}$('back').onclick=()=>{clearTimeout(window.vhHeaderTimer);$('viewer').hidden=true;$('home').hidden=false;delete $('viewer').dataset.orientation;$('viewer').classList.remove('touch-device');$('frame').src='about:blank';checkMessages();offerUpdate()};window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==$('frame').contentWindow||$('viewer').hidden)return;if(e.data?.type==='VH_HEADER_READY'){clearTimeout(window.vhHeaderTimer);$('viewer').querySelector('header').hidden=true;}if(e.data?.type==='VH_BACK')$('back').click()});let taps=0,last=0;$('trigger').onclick=()=>{const now=Date.now();taps=now-last<850?taps+1:1;last=now;if(taps===3){taps=0;if(!REQUIRE_ADMIN_PIN){openAdmin();return}$('pin').value='';$('loginError').textContent='';$('login').showModal();stopMessageReminder()}};$('closeLogin').onclick=()=>{$('login').close();offerUpdate()};$('loginForm').onsubmit=e=>{e.preventDefault();if($('pin').value!==settings.pin){$('loginError').textContent='Forkert kode';return}$('login').close();openAdmin()};function setAppearance(open){$('appearanceBody').hidden=!open;$('appearanceToggle').setAttribute('aria-expanded',String(open));$('appearanceArrow').textContent=open?'▴':'▾';$('appearanceArrow').setAttribute('aria-label',open?'Fold sammen':'Fold ud')}$('appearanceToggle').onclick=$('appearanceArrow').onclick=()=>{const open=$('appearanceBody').hidden;if(open){expandedApp=null;edit()}setAppearance(open)};function openAdmin(){$('adminPinStatus').textContent=REQUIRE_ADMIN_PIN?'Kodebeskyttelse er aktiv.':'Testfase: Kodebeskyttelse er midlertidigt slået fra. Din gemte kode bevares.';stopMessageReminder();window.VHVideo?.openAdmin();$('lostDetails').open=false;$('orientationDetails').open=false;$('backupDetails').open=false;setAppearance(false);expandedApp=null;draft=structuredClone(settings);renderLostAdmin();renderOrientationOptions();for(const k of ['cols','greetingText','titleText','tileSize','background'])$(k).value=draft[k];for(const k of ['showDate','showClock','showGreeting','speak','compact'])$(k).checked=draft[k];$('newPin').value='';$('notice').textContent='';$('home').hidden=true;$('admin').hidden=false;edit()}function edit(){renderOrientationOptions();const root=$('editApps');root.replaceChildren();draft.apps.forEach((a,i)=>{const f=document.createElement('section');f.className='app-card';const row=document.createElement('div');row.className='app-summary';const toggle=document.createElement('button');toggle.className='app-toggle';toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)');toggle.setAttribute('aria-expanded',String(expandedApp===a));toggle.onclick=()=>{expandedApp=expandedApp===a?null:a;if(expandedApp)setAppearance(false);edit()};const check=document.createElement('input');check.type='checkbox';check.className='visibility-check';check.checked=a.enabled;check.setAttribute('aria-label','Vis '+(a.name||'app')+' på forsiden');check.onchange=()=>{a.enabled=check.checked;toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)')};row.append(check,toggle);for(const [label,delta] of [['↑',-1],['↓',1]]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',delta<0?'Flyt op':'Flyt ned');b.disabled=i+delta<0||i+delta>=draft.apps.length;b.onclick=()=>{[draft.apps[i],draft.apps[i+delta]]=[draft.apps[i+delta],draft.apps[i]];edit()};row.append(b)}f.append(row);if(expandedApp===a){const body=document.createElement('div');body.className='app-body';for(const [key,label,type] of [['name','Navn','text'],['emoji','Ikon (emoji)','text'],['url','URL','url'],['color','Knapfarve','color']]){const lab=document.createElement('label'),inp=document.createElement('input');inp.type=type;if(type==='checkbox'){inp.checked=a[key];lab.append(inp,' '+label)}else{inp.value=a[key];lab.append(label,inp)}inp.oninput=()=>{a[key]=type==='checkbox'?inp.checked:inp.value;renderOrientationOptions();toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)')};body.append(lab);if(key==='url'){const copy=document.createElement('button');copy.textContent='⧉ Kopiér link';copy.onclick=async()=>{if(!inp.value.trim())return;try{if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(inp.value)}catch(e){inp.select();if(!document.execCommand('copy'))throw e}}else{inp.select();if(!document.execCommand('copy'))throw Error()}copy.textContent='✓ Link kopieret';setTimeout(()=>copy.textContent='⧉ Kopiér link',2000)}catch(e){inp.select();copy.textContent='Markér og kopiér manuelt'}};body.append(copy)}}if(isMessageApp(a))appendMessageVoiceAdmin(body);const pos=document.createElement('label');pos.textContent='Placering';const select=document.createElement('select');draft.apps.forEach((_,j)=>{const opt=document.createElement('option');opt.value=j;opt.textContent=String(j+1);select.append(opt)});select.value=i;select.onchange=()=>{draft.apps.splice(i,1);draft.apps.splice(Number(select.value),0,a);edit()};pos.append(select);body.append(pos);const del=document.createElement('button');del.className='danger';del.textContent='Slet app';del.onclick=()=>{if(confirm('Fjern appen fra portalen?')){draft.apps.splice(i,1);expandedApp=null;edit()}};body.append(del);f.append(body)}root.append(f)})}
 
-function exitAdmin(){$('admin').hidden=true;$('home').hidden=false;render();offerUpdate()}$('cancel').onclick=exitAdmin;$('save').onclick=()=>{for(const a of draft.apps){try{const u=new URL(a.url);if(u.protocol!=='https:'||!a.name.trim())throw Error();a.url=u.href}catch(e){$('notice').textContent='Alle apps skal have et navn og en gyldig HTTPS-adresse.';$('notice').scrollIntoView();return}}const pin=$('newPin').value;if(pin&&!/^\d{4,12}$/.test(pin)){$('notice').textContent='Koden skal være 4–12 cifre.';$('notice').scrollIntoView();return}if(!collectLostAdmin())return;draft.messageVoice=normalMessageVoice(draft.messageVoice);if(pin)draft.pin=pin;draft.titleText=$('titleText').value.trim()||'Vores Hverdag';draft.cols=Number($('cols').value);draft.tileSize=$('tileSize').value;draft.background=$('background').value;draft.greetingText=$('greetingText').value;for(const k of ['showDate','showClock','showGreeting','speak','compact'])draft[k]=$(k).checked;try{localStorage.setItem(KEY,JSON.stringify(draft));settings=draft;exitAdmin()}catch(e){$('notice').textContent='Kunne ikke gemme indstillinger. Kontrollér lagerplads.'}};
+function exitAdmin(){window.VHVideo?.closeScanner?.();$('admin').hidden=true;$('home').hidden=false;render();offerUpdate()}$('cancel').onclick=exitAdmin;$('save').onclick=()=>{for(const a of draft.apps){try{const u=new URL(a.url);if(u.protocol!=='https:'||!a.name.trim())throw Error();a.url=u.href}catch(e){$('notice').textContent='Alle apps skal have et navn og en gyldig HTTPS-adresse.';$('notice').scrollIntoView();return}}const pin=$('newPin').value;if(pin&&!/^\d{4,12}$/.test(pin)){$('notice').textContent='Koden skal være 4–12 cifre.';$('notice').scrollIntoView();return}if(!collectLostAdmin())return;draft.messageVoice=normalMessageVoice(draft.messageVoice);if(pin)draft.pin=pin;draft.titleText=$('titleText').value.trim()||'Vores Hverdag';draft.cols=Number($('cols').value);draft.tileSize=$('tileSize').value;draft.background=$('background').value;draft.greetingText=$('greetingText').value;for(const k of ['showDate','showClock','showGreeting','speak','compact'])draft[k]=$(k).checked;try{localStorage.setItem(KEY,JSON.stringify(draft));settings=draft;exitAdmin()}catch(e){$('notice').textContent='Kunne ikke gemme indstillinger. Kontrollér lagerplads.'}};
 
 $('export').onclick=()=>{const {pin,deviceProfile,lostPhone,...backup}=settings;const blob=new Blob([JSON.stringify({format:'aes-portal-backup',version:1,settings:backup},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vh-portal-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);$('notice').textContent='Sikkerhedskopi af senest gemte indstillinger klar. Pinkoden og Mistet telefon medfølger ikke.'};
 $('import').onclick=()=>{$('backupFile').value='';$('backupFile').click()};
@@ -565,4 +635,4 @@ $('login').addEventListener('close',syncMessageReminder);
 $('lostDialog').addEventListener('close',syncMessageReminder);
 render();setInterval(clock,1000);checkMessages();setInterval(checkMessages,30000);setInterval(syncMessageReminder,1000);
 
-</script><script src="vh-video.js?v=1.7.10"></script></body></html>
+</script><script src="vh-video.js?v=1.7.11"></script></body></html>

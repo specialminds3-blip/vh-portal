@@ -1,3 +1,63 @@
+Vores Hverdag – portal 1.7.11: enkel opsætning af videoopkald
+===========================================================
+
+OPDATERING
+Pak ZIP-filen ud. Erstat følgende filer i roden af dit vh-portal-repository:
+  index.html
+  vh-video.js
+  sw.js
+
+Tilføj også disse to nye filer i roden:
+  jsQR.js
+  JSQR-LICENSE.txt
+
+README.md og START-HER.txt er opdateret dokumentation og kan også
+erstattes. Resten af portalen og den separate vh-videotelefon er uændret.
+Eksisterende videoindstillinger, kontakter, private opkaldslinks og
+telefonnumre bevares. Opret ikke gamle kontakter igen.
+
+SÅDAN BRUGES DET
+Administration > Videoopkald: De to undermenuer er lukkede som standard.
+
+1. Hvem kan ringe til denne enhed?
+   Opret en kontakt (navn, evt. telefonnummer og billede).
+   Modtagelse af opkald slås til ved oprettelse.
+   Ved kontakten: Vis QR-kode, Send link som SMS, eller kopiér/del linket.
+   Ringelyd, tale og adresse til opkaldssiden ligger under
+   fold-ud-menu Ringelyd og avancerede indstillinger.
+
+2. Hvem kan denne enhed ringe til?
+   På den anden portal oprettes først en særskilt indgående kontakt til
+   denne portal. Vis QR-koden på den anden portal.
+   Her: Skriv navnet, tryk Scan QR-kode, peg kameraet mod koden.
+   Alternativt vælg et billede med QR-koden, eller indsæt det kopierede
+   link (evt. linket fra en SMS). Linkfeltet udfyldes ved scanning.
+   Tilføj evt. billede og tryk Opret kontakt.
+   Knappen Videoopkald bliver automatisk synlig på forsiden.
+
+For at kunne ringe begge veje gentages processen med ombyttede roller.
+De to knapper, der tillader indgående og udgående opkald, gemmes med
+det samme; du kan slå dem fra igen uden at miste kontakter.
+Oprettelse af en ny kontakt slår den relevante retning til.
+Den almindelige SMS-app åbnes med linket udfyldt; brugeren sender selv.
+På en Wi-Fi-tablet uden en brugbar SMS-app: vis QR eller kopiér/del link.
+
+QR-koder læses lokalt med jsQR 1.4.0 (Apache-2.0-licens). Ingen billeder
+fra QR-scanning sendes til en QR-tjeneste. Kameraadgang kræver HTTPS
+og en tilladelse. Ved kamerafejl kan QR-billede eller manuel indsætning
+bruges. Opkaldslinks skal kun deles privat.
+
+TEST ANBEFALES
+- To iPads / Android-enheder: opret, vis QR på den ene, scan på den anden.
+- Afprøv kamera, foto-import og SMS på de konkrete enheder.
+- Ring i begge retninger; slå opkald fra og til, og kontrollér efter genstart.
+- Indgående videoopkald kræver internet og en aktiv portal. iOS kan
+  suspendere webappen, når skærmen er låst.
+- Denne opdatering ændrer administrationen, ikke WebRTC-opkaldsprotokollen.
+  Stabilitet og sikkerhed skal fortsat verificeres på de konkrete enheder.
+
+Tidligere versionsnoter:
+
 Vores Hverdag – portal 1.7.7: automatisk genforbindelse
 ======================================================
 
