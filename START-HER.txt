@@ -1,3 +1,40 @@
+Vores Hverdag – portal 1.7.12: Spil og hygge
+===========================================
+
+OPDATERING
+Pak ZIP-filen ud. Erstat følgende TO filer direkte i roden af vh-portal:
+  index.html
+  sw.js
+
+README.md og START-HER.txt er opdateret dokumentation og kan også
+erstattes. Øvrige filer er uændrede, herunder videoopkald og QR-scanning.
+
+Spil og hygge skal installeres i sit EGET repository, vh-spil.
+Portalens link: https://specialminds3-blip.github.io/vh-spil/
+
+AKTIVÉR SPIL OG HYGGE
+1. Genindlæs portalen, og vent på version 1.7.12.
+2. Tryk 3 gange på VH-logoet for at åbne administration.
+3. Find Spil og hygge nederst i applisten, og sæt flueben.
+4. Flyt eventuelt appen op/ned, vælg farve og ikon og gem.
+5. Under Avancerede indstillinger → Skærmretning kan du vælge
+   lodret eller vandret for Spil og hygge (standard følger enheden).
+6. Tryk Gem og afslut, åbn Spil og hygge på forsiden, og test.
+   Brug spillets Spilmenu til at skifte spil og portalens Tilbage
+   for at komme tilbage til portalens forside.
+
+Appen starter skjult i admin, så eksisterende enheders layout ikke
+ændres automatisk. Eksisterende indstillinger og videoopkaldskontakter
+bevares; en eventuel tidligere tilføjet vh-spil-app duplikeres ikke.
+Ved import af en tidligere portal-sikkerhedskopi tilføjes appen ligeledes
+skjult, hvis den mangler. Oplæsning af appnavn følger portalens valg.
+
+Bemærk: Portalen selv er fortsat afhængig af internet. Spillets egen
+offlinefunktion afhænger af browseren og første succesfulde indlæsning.
+Ingen ændring af portalens testfase uden administrationskode.
+
+Tidligere versionsnoter:
+
 Vores Hverdag – portal 1.7.11: enkel opsætning af videoopkald
 ===========================================================
 
