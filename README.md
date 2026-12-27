@@ -1,3 +1,26 @@
+# Vores Hverdag – Portal 1.7.13
+
+Ny administration: **Netværk og Wi-Fi** med Android-genvej til Wi-Fi-
+indstillinger, separat valg af banner og talebesked, forbindelsesstatus
+og test af tale. Advarslen virker på Android og iPad, når portalen er aktiv.
+Efter mindst 15 sekunders registreret forbindelsesudfald vises banneret;
+talen forsøges én gang. En ny bekræftet forbindelse nulstiller udfaldet.
+
+Wi-Fi-genvejen er kun til Android og kræver portalens aktuelle admin-PIN
+samt at systemet/Fully tillader Wi-Fi-intentet. Se START-HER.txt for
+indstillinger, alternativ Wifi/Settings PIN og testplan.
+
+Service workeren gemmer kun portalens egne offentlige statiske filer til
+begrænset offlineopstart efter første succesfulde installation. De enkelte
+apps har fortsat deres egne offlinebegrænsninger. Netværkskontrollen omgår
+cachen og bruger den aktuelle manifest-fil på portalens server.
+
+Erstat index.html og sw.js i vh-portal-repositoryet. README.md og
+START-HER.txt er dokumentation. Spil og hygge, eksisterende indstillinger,
+videoopkald og alle andre kildefiler bevares.
+
+---
+
 # Vores Hverdag – Portal 1.7.12
 
 Ny app: **Spil og hygge** (vh-spil). Opdater index.html og sw.js i portalen. Appen tilføjes automatisk i administrationen, men er skjult på forsiden, indtil den aktiveres. Det bevarer eksisterende enheders valgte layout og apps.

@@ -1,3 +1,67 @@
+Vores Hverdag – portal 1.7.13: Netværk og Wi-Fi
+==============================================
+
+OPDATERING
+Pak ZIP-filen ud. Erstat følgende TO filer direkte i roden af vh-portal:
+  index.html
+  sw.js
+
+README.md og START-HER.txt kan også erstattes (dokumentation).
+Øvrige filer er uændrede, herunder Spil og hygge og videoopkald.
+
+NETVÆRK OG WI-FI
+1. Genindlæs portalen, mens enheden har internet. Kontrollér version 1.7.13
+   nederst i administrationen, og lad portalen hente sin lokale reservekopi.
+2. Tryk 3 gange på VH-logoet, og åbn Netværk og Wi-Fi.
+3. På Android i Fully Kiosk: Indtast portalens aktuelle administrationskode
+   (standard 1234, hvis den ikke er ændret), og tryk Åbn Wi-Fi-indstillinger.
+   Androids Wi-Fi-skærm skal åbne. Vælg netværk og adgangskode, og gå tilbage.
+4. Hvis knappen ikke åbner indstillinger: kontrollér Fully Settings →
+   Web Content Settings → Open URL Schemes in Other Apps (eller Open Other
+   URL Schemes). Brug alternativt Fullys særskilte Wifi/Settings PIN under
+   Kiosk Mode. Denne fungerer uden at ophæve selve kiosktilstanden.
+   Test på den konkrete enhed, da Android/kioskopsætningen kan blokere
+   genvejen. Giv ikke generel adgang til Androids indstillinger.
+   På nogle enheder, bl.a. Samsung-tablets, kan Wi-Fi-indstillinger give
+   adgang til andre systemindstillinger. Kontrollér kiosksikkerheden før
+   udlevering. Portalens PIN er kun en lokal betjeningsbarriere.
+5. På iPad, iPhone og computer er Wi-Fi-genvejen deaktiveret.
+
+INTERNETADVARSEL (Android og iPad)
+Banner og talebesked er som standard slået til. De kan fravælges separat
+i Netværk og Wi-Fi. Husk Gem og afslut. Brug Test talebesked til at teste
+enhedens lyd og danske stemme.
+- Slå Wi-Fi OG eventuel mobildata fra, eller afbryd adgangen til internet.
+- Vent mindst 15 sekunder efter det registrerede udfald. Ved problemer med
+  internet bag et aktivt Wi-Fi kan kontrollen tage lidt længere.
+- Der vises et rødt banner på forsiden, administrationen, i portalapps
+  og i videoopkald. Talebeskeden forsøges én gang pr. registreret udfald.
+- Tænd internet igen. Banneret fjernes, når portalen kan nås igen.
+- Afbryd igen og kontrollér, at der kommer én ny advarsel.
+- Oplæsning bruger Fullys TTS på Android og browserens tale på andre
+  enheder; kræver fungerende dansk stemme, lyd og tilladelse til afspilning.
+  Nogle browsere kræver brugerinteraktion. Ingen garanti for lyd, når
+  portalen er lukket, skærmen sover eller systemet afbryder talesyntesen.
+  Under en igangværende samtale eller oplæsning venter advarselslyden.
+- Kontrollen bruger portalens eget manifest uden cache, og det betyder,
+  at en fejl hos portalserveren også kan aktivere et forbindelsesbanner
+  selvom andet internet virker. Ingen ny ekstern tjeneste benyttes.
+
+BEGRÆNSET OFFLINEOPSTART
+Når service workeren har installeret sin lokale kopi, kan selve portalens
+forside, administration og Wi-Fi-genvej åbnes uden internet. Prøv at lukke
+og genåbne Fully/PWA med Wi-Fi og mobildata slået fra. Dette er ikke fuld
+offlineunderstøttelse af alle apps. Videoopkald, radio og andre online-
+funktioner kan fortsat ikke fungere uden forbindelse. Rydning af browser-
+data kan fjerne både indstillinger og offlinekopien. Afprøv på tablet før
+udlevering.
+
+Kontrol: JavaScript-syntaks, netværkslogik og service-worker-ruter er testet
+med simulerede forbindelsesudfald. Faktisk Wi-Fi-intent, lyd og layout på
+Android/Fully og Safari/iPad skal testes på en rigtig enhed.
+
+Tidligere versionsnoter:
+
 Vores Hverdag – portal 1.7.12: Spil og hygge
 ===========================================
 

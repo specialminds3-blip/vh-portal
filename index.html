@@ -115,7 +115,21 @@
 #vhVideo-feedback{font-size:15px;color:#245a42;overflow-wrap:anywhere}
 #vhVideo-status{font-weight:bold;font-size:16px}
 @media (orientation:landscape) and (max-height:450px){#vhVideo-dialog h2{font-size:26px;margin:6px 0}#vhVideo-dialog .vh-video-avatar{width:84px;font-size:32px}#vhVideo-dialog button{min-height:44px;padding:9px;margin-top:8px;font-size:20px}#vhVideo-dialog .vh-video-stage{height:56dvh}#vhVideo-dialog .vh-video-answer-grid{width:min(100%,400px,80dvh);margin-top:10px}#vhVideo-dialog .vh-video-answer-grid button{min-height:0;margin:0;font-size:clamp(22px,4vw,36px)}}
-</style></head><body><main id="home"><button type="button" class="vh-logo" id="trigger" aria-label="Administration: tre tryk"><img src="vh-logo.png" alt="VH"></button><h1 id="portalTitle">Portal</h1><div id="greeting"></div><div id="date"></div><div class="grid" id="grid"></div><footer id="lostFooter" hidden><button type="button" id="lostOpen">Har du fundet denne telefon?</button></footer></main><section id="viewer" hidden><header><button id="back">🏠 Tilbage</button><strong id="name"></strong></header><iframe id="frame" title="Valgt hjælpemiddel" allow="autoplay; camera; microphone; fullscreen" allowfullscreen></iframe></section><main id="admin" hidden><h1>Administration</h1><p id="notice" role="alert"></p><section class="app-card"><div class="app-summary"><button type="button" class="app-toggle" id="appearanceToggle" aria-expanded="false" aria-controls="appearanceBody">Portalens udseende</button><button type="button" id="appearanceArrow" aria-label="Fold ud" aria-controls="appearanceBody">▾</button></div><div class="app-body" id="appearanceBody" hidden><label>Portalens overskrift<input id="titleText" maxlength="60"></label><label>Knapstørrelse <select id="tileSize"><option value="small">Små</option><option value="medium">Mellemstore</option><option value="large">Store</option></select></label><label>Baggrundsfarve <input id="background" type="color"></label><label><input id="speak" type="checkbox"> Læs knappens navn op</label><label><input id="compact" type="checkbox"> Udnyt hele skærmens bredde</label><label>Kolonner <select id="cols"><option>1</option><option>2</option><option>3</option></select></label><label><input id="showDate" type="checkbox"> Vis dato</label><label><input id="showClock" type="checkbox"> Vis ur</label><label><input id="showGreeting" type="checkbox"> Vis velkomsthilsen</label><label>Personlig hilsen (tom = automatisk)<input id="greetingText" maxlength="100"></label></div></section><h2>Apps</h2><p>Sæt flueben ved de apps, der skal vises. Tryk på appens navn for flere indstillinger.</p><div id="editApps"></div><details class="app-card" id="lostDetails"><summary class="backup-summary">Mistet telefon</summary><div class="app-body">
+/* Netværksadvarsel: plads i hvert portalview, også ved drejet skærm. */
+.vh-network-banner{position:sticky;top:0;z-index:7;flex:0 0 auto;background:#a62121;color:white;text-align:center;padding:9px 12px;font-size:clamp(14px,2.7vw,20px);line-height:1.28;overflow-wrap:anywhere;box-shadow:0 2px 6px #0002}
+.vh-network-banner strong,.vh-network-banner span{display:block}
+.vh-network-banner span{font-size:.86em;font-weight:normal;margin-top:3px}
+#home .vh-network-banner,#admin .vh-network-banner{border-radius:10px;margin-bottom:8px}
+#home.vh-network-warning #vhHomeHeading{position:relative}
+#home.vh-network-warning #trigger{position:absolute;top:0;right:0}
+#viewer .vh-network-banner{position:relative}
+#vhVideo-dialog .vh-network-banner,#vhVideo-picker .vh-network-banner{width:100%;margin-bottom:8px;border-radius:10px}
+#networkDetails .network-status{background:#edf3f7;border-radius:10px;padding:12px;line-height:1.4;margin:8px 0 14px}
+#networkDetails .network-status[data-state="offline"]{background:#fff0ef;color:#922323}
+#networkDetails button{min-height:44px}
+#networkDetails h3{margin:18px 0 8px;font-size:18px}
+#networkDetails p{line-height:1.4}
+</style></head><body><main id="home"><div class="vh-network-banner" hidden role="status" aria-live="polite"><strong></strong><span>Nogle funktioner virker muligvis ikke lige nu.</span></div><div id="vhHomeHeading"><button type="button" class="vh-logo" id="trigger" aria-label="Administration: tre tryk"><img src="vh-logo.png" alt="VH"></button><h1 id="portalTitle">Portal</h1></div><div id="greeting"></div><div id="date"></div><div class="grid" id="grid"></div><footer id="lostFooter" hidden><button type="button" id="lostOpen">Har du fundet denne telefon?</button></footer></main><section id="viewer" hidden><div class="vh-network-banner" hidden role="status" aria-live="polite"><strong></strong><span>Nogle funktioner virker muligvis ikke lige nu.</span></div><header><button id="back">🏠 Tilbage</button><strong id="name"></strong></header><iframe id="frame" title="Valgt hjælpemiddel" allow="autoplay; camera; microphone; fullscreen" allowfullscreen></iframe></section><main id="admin" hidden><div class="vh-network-banner" hidden role="status" aria-live="polite"><strong></strong><span>Nogle funktioner virker muligvis ikke lige nu.</span></div><h1>Administration</h1><p id="notice" role="alert"></p><section class="app-card"><div class="app-summary"><button type="button" class="app-toggle" id="appearanceToggle" aria-expanded="false" aria-controls="appearanceBody">Portalens udseende</button><button type="button" id="appearanceArrow" aria-label="Fold ud" aria-controls="appearanceBody">▾</button></div><div class="app-body" id="appearanceBody" hidden><label>Portalens overskrift<input id="titleText" maxlength="60"></label><label>Knapstørrelse <select id="tileSize"><option value="small">Små</option><option value="medium">Mellemstore</option><option value="large">Store</option></select></label><label>Baggrundsfarve <input id="background" type="color"></label><label><input id="speak" type="checkbox"> Læs knappens navn op</label><label><input id="compact" type="checkbox"> Udnyt hele skærmens bredde</label><label>Kolonner <select id="cols"><option>1</option><option>2</option><option>3</option></select></label><label><input id="showDate" type="checkbox"> Vis dato</label><label><input id="showClock" type="checkbox"> Vis ur</label><label><input id="showGreeting" type="checkbox"> Vis velkomsthilsen</label><label>Personlig hilsen (tom = automatisk)<input id="greetingText" maxlength="100"></label></div></section><h2>Apps</h2><p>Sæt flueben ved de apps, der skal vises. Tryk på appens navn for flere indstillinger.</p><div id="editApps"></div><details class="app-card" id="lostDetails"><summary class="backup-summary">Mistet telefon</summary><div class="app-body">
 <label><input type="checkbox" id="lostEnabled"> Vis diskret kontaktknap på forsiden</label>
 <label>Kontaktpersonens navn (valgfrit)<input id="lostContact" maxlength="60" autocomplete="off"></label>
 <label>Telefonnummer<input id="lostNumber" type="tel" inputmode="tel" maxlength="32" autocomplete="off" placeholder="Fx +45 12345678"></label>
@@ -183,10 +197,24 @@
  </div>
 </details>
 <p class="vh-video-note">Kontaktlinks giver adgang til videoopkald. Del dem kun privat. Kontaktpersoner og links gemmes på denne enhed og indgår ikke i portalens sikkerhedskopi.</p>
+</div></details><details class="app-card" id="networkDetails"><summary class="backup-summary">Netværk og Wi-Fi</summary><div class="app-body">
+<p class="network-status" id="networkStatus" role="status">Kontrollerer internetforbindelsen …</p>
+<h3>Wi-Fi-opsætning – kun Android</h3>
+<p id="wifiDeviceNote" class="orientationHelp"></p>
+<label id="wifiPinLabel" hidden>Portalens administrationskode<input id="wifiPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+<button type="button" class="primary" id="wifiOpen">Åbn Wi-Fi-indstillinger</button>
+<p id="wifiFeedback" role="status" class="orientationHelp"></p>
+<p class="orientationHelp">Tilslut din enhed til Wi-Fi, og gå derefter tilbage til portalen. I Fully Kiosk skal Open URL Schemes in Other Apps være slået til. Hvis kiosktilstanden blokerer adgangen, brug Fullys særskilte Wifi/Settings PIN. På nogle tablets kan Androids Wi-Fi-indstillinger også åbne andre systemindstillinger – kontrollér kiosklåsningen, før enheden udleveres.</p>
+<h3>Advarsel ved mistet internetforbindelse</h3>
+<label><input type="checkbox" id="networkBanner"> Vis advarselsbanner øverst på skærmen</label>
+<label><input type="checkbox" id="networkSound"> Afspil en dansk talebesked én gang</label>
+<p class="orientationHelp">Gælder Android og iPad. Advarslen vises efter mindst 15 sekunder uden forbindelse. Banneret fjernes automatisk, når forbindelsen er tilbage. Lyden gentages ikke under samme udfald.</p>
+<button type="button" id="networkTestSound">Test talebesked</button>
+<p id="networkTestFeedback" role="status" class="orientationHelp"></p>
 </div></details><details class="app-card" id="backupDetails"><summary class="backup-summary">Avancerede indstillinger</summary><div class="app-body"><details class="app-card" id="orientationDetails"><summary class="backup-summary">Skærmretning</summary><div class="app-body">
 <label>Enhedstype<select id="deviceProfile"><option value="auto">Automatisk registrering</option><option value="phone">Telefon</option><option value="tablet">Tablet</option></select></label><p id="deviceDetected" class="orientationHelp"></p><div id="orientationOptions"></div><button type="button" id="resetOrientations">Nulstil alle til standard</button>
 <p class="orientationHelp">Standard: Telefon = lodret, undtagen Fjernsyn. Tablet = vandret. Vælg en fast retning for hver app, hvis du ønsker noget andet.</p>
-</div></details><fieldset><legend>Administrationskode</legend><p id="adminPinStatus"></p><label>Ny kode (mindst fire cifre; tom = uændret)<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label></fieldset><h3>Sikkerhedskopi</h3><p>Gem senest gemte portalindstillinger i en fil, fx til en ny telefon eller tablet. Appenes egne billeder, videoer, kontaktpersoner, indstillinger for Mistet telefon, videoopkaldslinks og pinkoden medfølger ikke.</p><div class="actions"><button id="export">Eksportér indstillinger</button><button id="import">Importér indstillinger</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details><div class="actions"><button class="primary" id="save">Gem og afslut</button><button id="cancel">Annuller</button></div><footer>Portal · 1.7.12</footer></main><dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button type="button" id="closeLogin">Annuller</button></div></form></dialog>
+</div></details><fieldset><legend>Administrationskode</legend><p id="adminPinStatus"></p><label>Ny kode (mindst fire cifre; tom = uændret)<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label></fieldset><h3>Sikkerhedskopi</h3><p>Gem senest gemte portalindstillinger i en fil, fx til en ny telefon eller tablet. Appenes egne billeder, videoer, kontaktpersoner, indstillinger for Mistet telefon, videoopkaldslinks og pinkoden medfølger ikke.</p><div class="actions"><button id="export">Eksportér indstillinger</button><button id="import">Importér indstillinger</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details><div class="actions"><button class="primary" id="save">Gem og afslut</button><button id="cancel">Annuller</button></div><footer>Portal · 1.7.13</footer></main><dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button type="button" id="closeLogin">Annuller</button></div></form></dialog>
 <dialog id="lostDialog" aria-labelledby="lostTitle">
  <h2 id="lostTitle">Har du fundet telefonen?</h2>
  <form id="lostChallenge">
@@ -213,13 +241,13 @@
  <label>Vælg billede af QR-koden<input id="vhVideo-scanImage" type="file" accept="image/*"></label>
  <button type="button" id="vhVideo-scanClose">Annuller</button>
 </dialog>
-<dialog id="vhVideo-picker" aria-labelledby="vhVideo-pickerTitle">
+<dialog id="vhVideo-picker" aria-labelledby="vhVideo-pickerTitle"><div class="vh-network-banner" hidden role="status" aria-live="polite"><strong></strong><span>Nogle funktioner virker muligvis ikke lige nu.</span></div>
  <h2 id="vhVideo-pickerTitle">Hvem vil du ringe til?</h2>
  <p id="vhVideo-pickerStatus" role="status" hidden></p>
  <div id="vhVideo-pickerList"></div>
  <button id="vhVideo-pickerBack" type="button">🏠 Tilbage</button>
 </dialog>
-<dialog id="vhVideo-dialog" aria-label="Videoopkald">
+<dialog id="vhVideo-dialog" aria-label="Videoopkald"><div class="vh-network-banner" hidden role="status" aria-live="polite"><strong></strong><span>Nogle funktioner virker muligvis ikke lige nu.</span></div>
  <section id="vhVideo-incoming" class="vh-video-screen" hidden>
   <div id="vhVideo-callerPhoto" class="vh-video-avatar" aria-hidden="true"></div>
   <h2 id="vhVideo-incomingTitle">Du har et videoopkald</h2>
@@ -272,6 +300,8 @@ function isMessageQuietTime(v,now=new Date()){
  return start<end?current>=start&&current<end:current>=start||current<end;
 }
 settings.messageVoice=normalMessageVoice(settings.messageVoice);
+function normalNetwork(v){return {banner:v?.banner!==false,sound:v?.sound!==false}}
+settings.network=normalNetwork(settings.network);
 function migrateApps(apps){const base='https://specialminds3-blip.github.io/';const result=[];const has=key=>apps.some(a=>{try{const u=new URL(a.url);return u.origin===new URL(base).origin&&u.pathname.replace(/\/$/,'')==='/vh-'+key}catch(e){return false}});for(const a of apps){try{const u=new URL(a.url);if(u.origin===new URL(base).origin){const key=u.pathname.split('/')[1];if(key==='aes-urogvejr'){for(const [k,name,emoji] of [['klokken','Ur og dato','🕒'],['vejr','Vejr','🌤️']])if(!has(k))result.push({...a,name,emoji,color:vhColors[k],url:base+'vh-'+k+'/'});continue}const m=/^(aes|vh)-(beskeder|billeder|telefon|klokken|vejr|netvaerk|vejledning|radio)$/.exec(key);if(m){if(m[1]==='aes'){u.pathname=u.pathname.replace(/^\/aes-/,'/vh-');a.url=u.href}if(['#244b5a','#356e60'].includes(a.color?.toLowerCase())||(m[2]==='klokken'&&a.color?.toLowerCase()==='#a86c20')||(m[2]==='vejr'&&a.color?.toLowerCase()==='#a34465'))a.color=vhColors[m[2]]}}}catch(e){}result.push(a)}return result}
 // Enhedsafhængig standard og en selvstændig indstilling pr. app.
 const orientationValues=['default','portrait','landscape'];
@@ -436,13 +466,13 @@ $('lostCall').onclick=()=>{
 document.addEventListener('visibilitychange',()=>{
  if($('lostDialog').open&&(document.hidden||Date.now()>=lostDeadline))closeLost();
 });
-function clock(){const n=new Date(),h=n.getHours();$('greeting').textContent=settings.showGreeting?(settings.greetingText|| (h<5?'Godnat':h<10?'Godmorgen':h<17?'Goddag':h<22?'Godaften':'Godnat')+' ❤️'):'';$('date').textContent=[settings.showDate?n.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'}):'',settings.showClock?n.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):''].filter(Boolean).join(' · ')}function render(){setupHomeOrientation();$("portalTitle").textContent=settings.titleText||"Portal";document.body.style.background=settings.background;const rgb=settings.background.slice(1).match(/../g).map(x=>parseInt(x,16));$('home').style.setProperty('--home-text',(rgb[0]*299+rgb[1]*587+rgb[2]*114)/1000<140?'#ffffff':'#203040');$('home').classList.toggle('compact',settings.compact);const sizes={small:[80,28,44],medium:[110,38,64],large:[160,52,96]};const size=sizes[settings.tileSize]||sizes.medium;const grid=$('grid');['--tile-height','--icon-size','--photo-size'].forEach((k,i)=>grid.style.setProperty(k,size[i]+'px'));grid.replaceChildren();const visible=settings.apps.filter(a=>a.enabled);const videoTile=window.VHVideo?.homeTile?.();const count=visible.length+(videoTile?1:0);const columns=count<=2?1:Math.min(Number(settings.cols)||2,count);const rows=Math.max(1,Math.ceil(count/columns));grid.style.gridTemplateColumns=`repeat(${columns},minmax(0,1fr))`;grid.style.gridTemplateRows=`repeat(${rows},minmax(var(--tile-min),1fr))`;grid.style.setProperty("--tile-min",Math.min(size[0],80)+"px");grid.style.setProperty("--dynamic-icon",`clamp(${size[1]}px, ${Math.min(14,32/rows)}dvh, 100px)`);grid.style.setProperty("--dynamic-photo",`clamp(${size[2]}px, ${Math.min(18,38/rows)}dvh, 130px)`);for(const a of settings.apps.filter(a=>a.enabled)){const b=document.createElement('button');b.className='tile';b.style.background=a.color;const e=document.createElement('span');e.className='emoji';e.textContent=a.emoji;b.append(e,document.createTextNode(a.name));if(isMessageApp(a)){b.dataset.vhMessages="";b.dataset.vhName=a.name;const badge=document.createElement("span");badge.className="vh-message-badge";badge.textContent="Ny";badge.hidden=true;b.append(badge)}b.onclick=()=>{stopMessageReminder();if(isMessageApp(a))acknowledgeMessages();const target=new URL(a.url,location.href);vhPrepareAppSpeech(a,target);$('name').textContent=a.name;setupViewerOrientation(a);const shared=target.origin===location.origin&&/^\/vh-(?:telefon|klokken|vejr|netvaerk|vejledning|billeder|radio|beskeder|fjernsyn|musik|nyheder)(?:\/|$)/.test(target.pathname);const bar=$('viewer').querySelector('header');bar.hidden=shared;clearTimeout(window.vhHeaderTimer);if(shared){target.searchParams.set('vhPortal','1');window.vhHeaderTimer=setTimeout(()=>{if(!$('viewer').hidden)bar.hidden=false},6000)}$('frame').src=target.href;$('home').hidden=true;$('viewer').hidden=false};grid.append(b)}if(videoTile)grid.append(videoTile);const remainder=count%columns;if(remainder===1&&columns>1)grid.lastElementChild.style.gridColumn="1 / -1";else if(remainder>1&&columns>2){grid.style.gridTemplateColumns=`repeat(${columns*remainder},minmax(0,1fr))`;[...grid.children].forEach((b,i)=>b.style.gridColumn=`span ${i>=count-remainder?columns:remainder}`)}if(!grid.children.length)grid.textContent='Ingen apps valgt.';clock();paintMessageNotice();renderLost()}$('back').onclick=()=>{clearTimeout(window.vhHeaderTimer);$('viewer').hidden=true;$('home').hidden=false;delete $('viewer').dataset.orientation;$('viewer').classList.remove('touch-device');$('frame').src='about:blank';checkMessages();offerUpdate()};window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==$('frame').contentWindow||$('viewer').hidden)return;if(e.data?.type==='VH_HEADER_READY'){clearTimeout(window.vhHeaderTimer);$('viewer').querySelector('header').hidden=true;}if(e.data?.type==='VH_BACK')$('back').click()});let taps=0,last=0;$('trigger').onclick=()=>{const now=Date.now();taps=now-last<850?taps+1:1;last=now;if(taps===3){taps=0;if(!REQUIRE_ADMIN_PIN){openAdmin();return}$('pin').value='';$('loginError').textContent='';$('login').showModal();stopMessageReminder()}};$('closeLogin').onclick=()=>{$('login').close();offerUpdate()};$('loginForm').onsubmit=e=>{e.preventDefault();if($('pin').value!==settings.pin){$('loginError').textContent='Forkert kode';return}$('login').close();openAdmin()};function setAppearance(open){$('appearanceBody').hidden=!open;$('appearanceToggle').setAttribute('aria-expanded',String(open));$('appearanceArrow').textContent=open?'▴':'▾';$('appearanceArrow').setAttribute('aria-label',open?'Fold sammen':'Fold ud')}$('appearanceToggle').onclick=$('appearanceArrow').onclick=()=>{const open=$('appearanceBody').hidden;if(open){expandedApp=null;edit()}setAppearance(open)};function openAdmin(){$('adminPinStatus').textContent=REQUIRE_ADMIN_PIN?'Kodebeskyttelse er aktiv.':'Testfase: Kodebeskyttelse er midlertidigt slået fra. Din gemte kode bevares.';stopMessageReminder();window.VHVideo?.openAdmin();$('lostDetails').open=false;$('orientationDetails').open=false;$('backupDetails').open=false;setAppearance(false);expandedApp=null;draft=structuredClone(settings);renderLostAdmin();renderOrientationOptions();for(const k of ['cols','greetingText','titleText','tileSize','background'])$(k).value=draft[k];for(const k of ['showDate','showClock','showGreeting','speak','compact'])$(k).checked=draft[k];$('newPin').value='';$('notice').textContent='';$('home').hidden=true;$('admin').hidden=false;edit()}function edit(){renderOrientationOptions();const root=$('editApps');root.replaceChildren();draft.apps.forEach((a,i)=>{const f=document.createElement('section');f.className='app-card';const row=document.createElement('div');row.className='app-summary';const toggle=document.createElement('button');toggle.className='app-toggle';toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)');toggle.setAttribute('aria-expanded',String(expandedApp===a));toggle.onclick=()=>{expandedApp=expandedApp===a?null:a;if(expandedApp)setAppearance(false);edit()};const check=document.createElement('input');check.type='checkbox';check.className='visibility-check';check.checked=a.enabled;check.setAttribute('aria-label','Vis '+(a.name||'app')+' på forsiden');check.onchange=()=>{a.enabled=check.checked;toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)')};row.append(check,toggle);for(const [label,delta] of [['↑',-1],['↓',1]]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',delta<0?'Flyt op':'Flyt ned');b.disabled=i+delta<0||i+delta>=draft.apps.length;b.onclick=()=>{[draft.apps[i],draft.apps[i+delta]]=[draft.apps[i+delta],draft.apps[i]];edit()};row.append(b)}f.append(row);if(expandedApp===a){const body=document.createElement('div');body.className='app-body';for(const [key,label,type] of [['name','Navn','text'],['emoji','Ikon (emoji)','text'],['url','URL','url'],['color','Knapfarve','color']]){const lab=document.createElement('label'),inp=document.createElement('input');inp.type=type;if(type==='checkbox'){inp.checked=a[key];lab.append(inp,' '+label)}else{inp.value=a[key];lab.append(label,inp)}inp.oninput=()=>{a[key]=type==='checkbox'?inp.checked:inp.value;renderOrientationOptions();toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)')};body.append(lab);if(key==='url'){const copy=document.createElement('button');copy.textContent='⧉ Kopiér link';copy.onclick=async()=>{if(!inp.value.trim())return;try{if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(inp.value)}catch(e){inp.select();if(!document.execCommand('copy'))throw e}}else{inp.select();if(!document.execCommand('copy'))throw Error()}copy.textContent='✓ Link kopieret';setTimeout(()=>copy.textContent='⧉ Kopiér link',2000)}catch(e){inp.select();copy.textContent='Markér og kopiér manuelt'}};body.append(copy)}}if(isMessageApp(a))appendMessageVoiceAdmin(body);const pos=document.createElement('label');pos.textContent='Placering';const select=document.createElement('select');draft.apps.forEach((_,j)=>{const opt=document.createElement('option');opt.value=j;opt.textContent=String(j+1);select.append(opt)});select.value=i;select.onchange=()=>{draft.apps.splice(i,1);draft.apps.splice(Number(select.value),0,a);edit()};pos.append(select);body.append(pos);const del=document.createElement('button');del.className='danger';del.textContent='Slet app';del.onclick=()=>{if(confirm('Fjern appen fra portalen?')){draft.apps.splice(i,1);expandedApp=null;edit()}};body.append(del);f.append(body)}root.append(f)})}
+function clock(){const n=new Date(),h=n.getHours();$('greeting').textContent=settings.showGreeting?(settings.greetingText|| (h<5?'Godnat':h<10?'Godmorgen':h<17?'Goddag':h<22?'Godaften':'Godnat')+' ❤️'):'';$('date').textContent=[settings.showDate?n.toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'}):'',settings.showClock?n.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}):''].filter(Boolean).join(' · ')}function render(){setupHomeOrientation();$("portalTitle").textContent=settings.titleText||"Portal";document.body.style.background=settings.background;const rgb=settings.background.slice(1).match(/../g).map(x=>parseInt(x,16));$('home').style.setProperty('--home-text',(rgb[0]*299+rgb[1]*587+rgb[2]*114)/1000<140?'#ffffff':'#203040');$('home').classList.toggle('compact',settings.compact);const sizes={small:[80,28,44],medium:[110,38,64],large:[160,52,96]};const size=sizes[settings.tileSize]||sizes.medium;const grid=$('grid');['--tile-height','--icon-size','--photo-size'].forEach((k,i)=>grid.style.setProperty(k,size[i]+'px'));grid.replaceChildren();const visible=settings.apps.filter(a=>a.enabled);const videoTile=window.VHVideo?.homeTile?.();const count=visible.length+(videoTile?1:0);const columns=count<=2?1:Math.min(Number(settings.cols)||2,count);const rows=Math.max(1,Math.ceil(count/columns));grid.style.gridTemplateColumns=`repeat(${columns},minmax(0,1fr))`;grid.style.gridTemplateRows=`repeat(${rows},minmax(var(--tile-min),1fr))`;grid.style.setProperty("--tile-min",Math.min(size[0],80)+"px");grid.style.setProperty("--dynamic-icon",`clamp(${size[1]}px, ${Math.min(14,32/rows)}dvh, 100px)`);grid.style.setProperty("--dynamic-photo",`clamp(${size[2]}px, ${Math.min(18,38/rows)}dvh, 130px)`);for(const a of settings.apps.filter(a=>a.enabled)){const b=document.createElement('button');b.className='tile';b.style.background=a.color;const e=document.createElement('span');e.className='emoji';e.textContent=a.emoji;b.append(e,document.createTextNode(a.name));if(isMessageApp(a)){b.dataset.vhMessages="";b.dataset.vhName=a.name;const badge=document.createElement("span");badge.className="vh-message-badge";badge.textContent="Ny";badge.hidden=true;b.append(badge)}b.onclick=()=>{stopMessageReminder();if(isMessageApp(a))acknowledgeMessages();const target=new URL(a.url,location.href);vhPrepareAppSpeech(a,target);$('name').textContent=a.name;setupViewerOrientation(a);const shared=target.origin===location.origin&&/^\/vh-(?:telefon|klokken|vejr|netvaerk|vejledning|billeder|radio|beskeder|fjernsyn|musik|nyheder)(?:\/|$)/.test(target.pathname);const bar=$('viewer').querySelector('header');bar.hidden=shared;clearTimeout(window.vhHeaderTimer);if(shared){target.searchParams.set('vhPortal','1');window.vhHeaderTimer=setTimeout(()=>{if(!$('viewer').hidden)bar.hidden=false},6000)}$('frame').src=target.href;$('home').hidden=true;$('viewer').hidden=false};grid.append(b)}if(videoTile)grid.append(videoTile);const remainder=count%columns;if(remainder===1&&columns>1)grid.lastElementChild.style.gridColumn="1 / -1";else if(remainder>1&&columns>2){grid.style.gridTemplateColumns=`repeat(${columns*remainder},minmax(0,1fr))`;[...grid.children].forEach((b,i)=>b.style.gridColumn=`span ${i>=count-remainder?columns:remainder}`)}if(!grid.children.length)grid.textContent='Ingen apps valgt.';clock();paintMessageNotice();renderLost()}$('back').onclick=()=>{clearTimeout(window.vhHeaderTimer);$('viewer').hidden=true;$('home').hidden=false;delete $('viewer').dataset.orientation;$('viewer').classList.remove('touch-device');$('frame').src='about:blank';checkMessages();offerUpdate()};window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==$('frame').contentWindow||$('viewer').hidden)return;if(e.data?.type==='VH_HEADER_READY'){clearTimeout(window.vhHeaderTimer);$('viewer').querySelector('header').hidden=true;}if(e.data?.type==='VH_BACK')$('back').click()});let taps=0,last=0;$('trigger').onclick=()=>{const now=Date.now();taps=now-last<850?taps+1:1;last=now;if(taps===3){taps=0;if(!REQUIRE_ADMIN_PIN){openAdmin();return}$('pin').value='';$('loginError').textContent='';$('login').showModal();stopMessageReminder()}};$('closeLogin').onclick=()=>{$('login').close();offerUpdate()};$('loginForm').onsubmit=e=>{e.preventDefault();if($('pin').value!==settings.pin){$('loginError').textContent='Forkert kode';return}$('login').close();openAdmin()};function setAppearance(open){$('appearanceBody').hidden=!open;$('appearanceToggle').setAttribute('aria-expanded',String(open));$('appearanceArrow').textContent=open?'▴':'▾';$('appearanceArrow').setAttribute('aria-label',open?'Fold sammen':'Fold ud')}$('appearanceToggle').onclick=$('appearanceArrow').onclick=()=>{const open=$('appearanceBody').hidden;if(open){expandedApp=null;edit()}setAppearance(open)};function openAdmin(){$('adminPinStatus').textContent=REQUIRE_ADMIN_PIN?'Kodebeskyttelse er aktiv.':'Testfase: Kodebeskyttelse er midlertidigt slået fra. Din gemte kode bevares.';stopMessageReminder();window.VHVideo?.openAdmin();$('lostDetails').open=false;$('networkDetails').open=false;$('orientationDetails').open=false;$('backupDetails').open=false;setAppearance(false);expandedApp=null;draft=structuredClone(settings);renderLostAdmin();renderNetworkAdmin();renderOrientationOptions();for(const k of ['cols','greetingText','titleText','tileSize','background'])$(k).value=draft[k];for(const k of ['showDate','showClock','showGreeting','speak','compact'])$(k).checked=draft[k];$('newPin').value='';$('notice').textContent='';$('home').hidden=true;$('admin').hidden=false;edit()}function edit(){renderOrientationOptions();const root=$('editApps');root.replaceChildren();draft.apps.forEach((a,i)=>{const f=document.createElement('section');f.className='app-card';const row=document.createElement('div');row.className='app-summary';const toggle=document.createElement('button');toggle.className='app-toggle';toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)');toggle.setAttribute('aria-expanded',String(expandedApp===a));toggle.onclick=()=>{expandedApp=expandedApp===a?null:a;if(expandedApp)setAppearance(false);edit()};const check=document.createElement('input');check.type='checkbox';check.className='visibility-check';check.checked=a.enabled;check.setAttribute('aria-label','Vis '+(a.name||'app')+' på forsiden');check.onchange=()=>{a.enabled=check.checked;toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)')};row.append(check,toggle);for(const [label,delta] of [['↑',-1],['↓',1]]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',delta<0?'Flyt op':'Flyt ned');b.disabled=i+delta<0||i+delta>=draft.apps.length;b.onclick=()=>{[draft.apps[i],draft.apps[i+delta]]=[draft.apps[i+delta],draft.apps[i]];edit()};row.append(b)}f.append(row);if(expandedApp===a){const body=document.createElement('div');body.className='app-body';for(const [key,label,type] of [['name','Navn','text'],['emoji','Ikon (emoji)','text'],['url','URL','url'],['color','Knapfarve','color']]){const lab=document.createElement('label'),inp=document.createElement('input');inp.type=type;if(type==='checkbox'){inp.checked=a[key];lab.append(inp,' '+label)}else{inp.value=a[key];lab.append(label,inp)}inp.oninput=()=>{a[key]=type==='checkbox'?inp.checked:inp.value;renderOrientationOptions();toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)')};body.append(lab);if(key==='url'){const copy=document.createElement('button');copy.textContent='⧉ Kopiér link';copy.onclick=async()=>{if(!inp.value.trim())return;try{if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(inp.value)}catch(e){inp.select();if(!document.execCommand('copy'))throw e}}else{inp.select();if(!document.execCommand('copy'))throw Error()}copy.textContent='✓ Link kopieret';setTimeout(()=>copy.textContent='⧉ Kopiér link',2000)}catch(e){inp.select();copy.textContent='Markér og kopiér manuelt'}};body.append(copy)}}if(isMessageApp(a))appendMessageVoiceAdmin(body);const pos=document.createElement('label');pos.textContent='Placering';const select=document.createElement('select');draft.apps.forEach((_,j)=>{const opt=document.createElement('option');opt.value=j;opt.textContent=String(j+1);select.append(opt)});select.value=i;select.onchange=()=>{draft.apps.splice(i,1);draft.apps.splice(Number(select.value),0,a);edit()};pos.append(select);body.append(pos);const del=document.createElement('button');del.className='danger';del.textContent='Slet app';del.onclick=()=>{if(confirm('Fjern appen fra portalen?')){draft.apps.splice(i,1);expandedApp=null;edit()}};body.append(del);f.append(body)}root.append(f)})}
 
-function exitAdmin(){window.VHVideo?.closeScanner?.();$('admin').hidden=true;$('home').hidden=false;render();offerUpdate()}$('cancel').onclick=exitAdmin;$('save').onclick=()=>{for(const a of draft.apps){try{const u=new URL(a.url);if(u.protocol!=='https:'||!a.name.trim())throw Error();a.url=u.href}catch(e){$('notice').textContent='Alle apps skal have et navn og en gyldig HTTPS-adresse.';$('notice').scrollIntoView();return}}const pin=$('newPin').value;if(pin&&!/^\d{4,12}$/.test(pin)){$('notice').textContent='Koden skal være 4–12 cifre.';$('notice').scrollIntoView();return}if(!collectLostAdmin())return;draft.messageVoice=normalMessageVoice(draft.messageVoice);if(pin)draft.pin=pin;draft.titleText=$('titleText').value.trim()||'Vores Hverdag';draft.cols=Number($('cols').value);draft.tileSize=$('tileSize').value;draft.background=$('background').value;draft.greetingText=$('greetingText').value;for(const k of ['showDate','showClock','showGreeting','speak','compact'])draft[k]=$(k).checked;try{localStorage.setItem(KEY,JSON.stringify(draft));settings=draft;exitAdmin()}catch(e){$('notice').textContent='Kunne ikke gemme indstillinger. Kontrollér lagerplads.'}};
+function exitAdmin(){$('wifiPin').value='';window.VHVideo?.closeScanner?.();$('admin').hidden=true;$('home').hidden=false;render();offerUpdate()}$('cancel').onclick=exitAdmin;$('save').onclick=()=>{for(const a of draft.apps){try{const u=new URL(a.url);if(u.protocol!=='https:'||!a.name.trim())throw Error();a.url=u.href}catch(e){$('notice').textContent='Alle apps skal have et navn og en gyldig HTTPS-adresse.';$('notice').scrollIntoView();return}}const pin=$('newPin').value;if(pin&&!/^\d{4,12}$/.test(pin)){$('notice').textContent='Koden skal være 4–12 cifre.';$('notice').scrollIntoView();return}if(!collectLostAdmin())return;draft.messageVoice=normalMessageVoice(draft.messageVoice);draft.network=normalNetwork(draft.network);if(pin)draft.pin=pin;draft.titleText=$('titleText').value.trim()||'Vores Hverdag';draft.cols=Number($('cols').value);draft.tileSize=$('tileSize').value;draft.background=$('background').value;draft.greetingText=$('greetingText').value;for(const k of ['showDate','showClock','showGreeting','speak','compact'])draft[k]=$(k).checked;try{localStorage.setItem(KEY,JSON.stringify(draft));settings=draft;paintNetwork();maybeNetworkVoice();exitAdmin()}catch(e){$('notice').textContent='Kunne ikke gemme indstillinger. Kontrollér lagerplads.'}};
 
 $('export').onclick=()=>{const {pin,deviceProfile,lostPhone,...backup}=settings;const blob=new Blob([JSON.stringify({format:'aes-portal-backup',version:1,settings:backup},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vh-portal-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);$('notice').textContent='Sikkerhedskopi af senest gemte indstillinger klar. Pinkoden og Mistet telefon medfølger ikke.'};
 $('import').onclick=()=>{$('backupFile').value='';$('backupFile').click()};
-$('backupFile').onchange=async()=>{try{const file=$('backupFile').files[0];if(!file)return;if(file.size>5000000)throw Error();const b=JSON.parse(await file.text()),v=b.settings;if(b.format!=='aes-portal-backup'||b.version!==1||!v||![1,2,3].includes(v.cols)||!Array.isArray(v.apps)||v.apps.length>200)throw Error();for(const k of ['showDate','showClock','showGreeting'])if(typeof v[k]!=='boolean')throw Error();for(const k of ['titleText','greetingText'])if(typeof v[k]!=='string'||v[k].length>100)throw Error();const apps=v.apps.map(a=>{if(!a||typeof a.name!=='string'||!a.name.trim()||typeof a.emoji!=='string'||typeof a.url!=='string'||typeof a.enabled!=='boolean'||!/^#[0-9a-f]{6}$/i.test(a.color)||new URL(a.url).protocol!=='https:')throw Error();return {name:a.name,emoji:a.emoji,url:a.url,color:a.color,enabled:a.enabled,orientation:normalOrientation(a.orientation)}});if(!confirm('Erstat indstillingerne i administrationen med sikkerhedskopien? Ændringer gemmes først, når du trykker Gem og afslut.'))return;draft={...settings,tileSize:["small","medium","large"].includes(v.tileSize)?v.tileSize:defaults.tileSize,background:/^#[0-9a-f]{6}$/i.test(v.background)?v.background:defaults.background,speak:v.speak===true,compact:v.compact===true,hideTrigger:v.hideTrigger===true,apps:ensureGamesApp(ensurePodcastApp(ensureNewsApp(migrateApps(apps)))),cols:v.cols,titleText:v.titleText,greetingText:v.greetingText,showDate:v.showDate,showClock:v.showClock,showGreeting:v.showGreeting,homeOrientation:normalOrientation(v.homeOrientation),messageVoice:normalMessageVoice(v.messageVoice)};renderLostAdmin();renderOrientationOptions();for(const k of ['cols','greetingText','titleText','tileSize','background'])$(k).value=draft[k];for(const k of ['showDate','showClock','showGreeting','speak','compact'])$(k).checked=draft[k];$('newPin').value='';expandedApp=null;edit();$('notice').textContent='Indstillinger indlæst. Tryk Gem og afslut for at gemme.'}catch(e){$('notice').textContent='Kunne ikke importere filen. Vælg en gyldig Portal-sikkerhedskopi.'}};
+$('backupFile').onchange=async()=>{try{const file=$('backupFile').files[0];if(!file)return;if(file.size>5000000)throw Error();const b=JSON.parse(await file.text()),v=b.settings;if(b.format!=='aes-portal-backup'||b.version!==1||!v||![1,2,3].includes(v.cols)||!Array.isArray(v.apps)||v.apps.length>200)throw Error();for(const k of ['showDate','showClock','showGreeting'])if(typeof v[k]!=='boolean')throw Error();for(const k of ['titleText','greetingText'])if(typeof v[k]!=='string'||v[k].length>100)throw Error();const apps=v.apps.map(a=>{if(!a||typeof a.name!=='string'||!a.name.trim()||typeof a.emoji!=='string'||typeof a.url!=='string'||typeof a.enabled!=='boolean'||!/^#[0-9a-f]{6}$/i.test(a.color)||new URL(a.url).protocol!=='https:')throw Error();return {name:a.name,emoji:a.emoji,url:a.url,color:a.color,enabled:a.enabled,orientation:normalOrientation(a.orientation)}});if(!confirm('Erstat indstillingerne i administrationen med sikkerhedskopien? Ændringer gemmes først, når du trykker Gem og afslut.'))return;draft={...settings,tileSize:["small","medium","large"].includes(v.tileSize)?v.tileSize:defaults.tileSize,background:/^#[0-9a-f]{6}$/i.test(v.background)?v.background:defaults.background,speak:v.speak===true,compact:v.compact===true,hideTrigger:v.hideTrigger===true,apps:ensureGamesApp(ensurePodcastApp(ensureNewsApp(migrateApps(apps)))),cols:v.cols,titleText:v.titleText,greetingText:v.greetingText,showDate:v.showDate,showClock:v.showClock,showGreeting:v.showGreeting,homeOrientation:normalOrientation(v.homeOrientation),messageVoice:normalMessageVoice(v.messageVoice),network:normalNetwork(v.network)};renderLostAdmin();renderNetworkAdmin();renderOrientationOptions();for(const k of ['cols','greetingText','titleText','tileSize','background'])$(k).value=draft[k];for(const k of ['showDate','showClock','showGreeting','speak','compact'])$(k).checked=draft[k];$('newPin').value='';expandedApp=null;edit();$('notice').textContent='Indstillinger indlæst. Tryk Gem og afslut for at gemme.'}catch(e){$('notice').textContent='Kunne ikke importere filen. Vælg en gyldig Portal-sikkerhedskopi.'}};
 
 let reloading=false,deferredPortalReload=false;function offerUpdate(){if(window.VHVideo?.isBusy()||window.VHVideo?.pickerOpen?.())return;if(deferredPortalReload&&!reloading){deferredPortalReload=false;reloading=true;location.reload();return}if(waiting&&!$('home').hidden&&!$('login').open&&!$('lostDialog').open){waiting.postMessage('ACTIVATE');waiting=null}}if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.VHVideo?.isBusy()||window.VHVideo?.pickerOpen?.()){deferredPortalReload=true;return}if(!reloading){reloading=true;location.reload()}});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{function check(){if(reg.waiting){waiting=reg.waiting;offerUpdate()}}check();reg.addEventListener('updatefound',()=>{const w=reg.installing;w.addEventListener('statechange',()=>{if(w.state==='installed')check()})});setInterval(()=>reg.update().catch(()=>{}),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){reg.update().catch(()=>{});check()}})}).catch(console.warn)}
 
@@ -477,6 +507,7 @@ function vhScheduleName(text){vhCancelName();vhNameTimer=setTimeout(()=>{vhNameT
 
 function vhHasFully(){return typeof fully !== 'undefined' && typeof fully.textToSpeech === 'function';}
 function vhSpeechResult(type){
+    if(networkSpeech?.mode==='fully'){finishNetworkSpeech(networkSpeech);return;}
     if(messageReminder?.mode==='fully'){finishMessageReminder(messageReminder);return;}
     const owner=vhSpeechOwner;
     vhSpeechOwner=null;
@@ -493,6 +524,7 @@ function vhBindSpeech(){
 function vhStopSpeech(){
     const owner=vhSpeechOwner;
     vhSpeechOwner=null;
+    if(networkSpeech?.mode==='fully')finishNetworkSpeech(networkSpeech);
     try{
         if(owner?.mode==='web')speechSynthesis.cancel();
         if(vhHasFully() && typeof fully.stopTextToSpeech==='function')fully.stopTextToSpeech();
@@ -577,7 +609,7 @@ function stopMessageReminder(){
 }
 function syncMessageReminder(){
  if(!messageReminderAllowed()){stopMessageReminder();return;}
- if(messageReminder||vhSpeechOwner||vhNameTimer||Date.now()<messageReminderNext)return;
+ if(networkSpeech||(networkState==='offline'&&!networkAnnounced&&settings.network.sound)||messageReminder||vhSpeechOwner||vhNameTimer||Date.now()<messageReminderNext)return;
  const config=settings.messageVoice;
  let speech;
  try{speech=window.speechSynthesis;if(speech&&(speech.speaking||speech.pending))return;}catch(e){}
@@ -636,6 +668,172 @@ function appendMessageVoiceAdmin(body){
  const help=document.createElement('p');help.className='orientationHelp';help.textContent='Gentages på forsiden, indtil kalenderen åbnes. Oplæsningen sættes på pause i andre apps.';options.append(help);
  group.append(options);body.append(group);
 }
+// Netværk: en forbindelseskontrol til portalens egen server, uden ekstra tredjepart.
+// navigator.onLine fanger Wi-Fi/data-tab; en frisk manifest-forespørgsel fanger også
+// Wi-Fi uden internet, DNS-fejl, captive portal og en utilgængelig portalserver.
+const NETWORK_GRACE=15000,NETWORK_POLL=10000,NETWORK_RETRY=5000,NETWORK_TIMEOUT=4000;
+const NETWORK_SESSION='vh-portal-network-outage-v1';
+let networkState='checking',networkFailureSince=null,networkAnnounced=false,networkSpeech=null;
+let networkTimer=null,networkGraceTimer=null,networkRequest=null;
+try{
+ const remembered=JSON.parse(sessionStorage.getItem(NETWORK_SESSION)||'null');
+ if(remembered?.active===true){networkFailureSince=Date.now()-NETWORK_GRACE;networkAnnounced=remembered.announced===true;}
+}catch(e){}
+function rememberNetwork(){
+ try{
+  if(networkState==='offline')sessionStorage.setItem(NETWORK_SESSION,JSON.stringify({active:true,announced:networkAnnounced}));
+  else if(networkState==='online')sessionStorage.removeItem(NETWORK_SESSION);
+ }catch(e){}
+}
+function isAndroidNetworkDevice(){
+ return /Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android'||typeof window.fully!=='undefined';
+}
+function networkTitle(){
+ return navigator.onLine===false?'Internetforbindelsen er mistet':'Internetforbindelsen kan ikke bekræftes';
+}
+function paintNetwork(){
+ const show=networkState==='offline'&&settings.network.banner;
+ for(const el of document.querySelectorAll('.vh-network-banner')){
+  const strong=el.querySelector('strong');
+  if(strong.textContent!==networkTitle())strong.textContent=networkTitle();
+  el.hidden=!show;
+ }
+ $('home').classList.toggle('vh-network-warning',show);
+ const status=$('networkStatus');
+ status.dataset.state=networkState;
+ const label={checking:'Kontrollerer internetforbindelsen …',online:'Forbindelse til portalen: OK',pending:'Forbindelsen kontrolleres igen …',offline:networkTitle()+' – kontrolleres automatisk.'}[networkState];
+ if(status.textContent!==label)status.textContent=label;
+}
+function renderNetworkAdmin(){
+ draft.network=normalNetwork(draft.network);
+ $('networkBanner').checked=draft.network.banner;
+ $('networkSound').checked=draft.network.sound;
+ const android=isAndroidNetworkDevice();
+ $('wifiOpen').disabled=!android;
+ $('wifiPinLabel').hidden=!android;$('wifiPin').value='';
+ $('wifiDeviceNote').textContent=android
+  ?'Åbner Androids Wi-Fi-indstillinger via Fully Kiosk. Kun denne enheds indstillinger ændres.'
+  :'Denne genvej virker kun på Android, ikke på iPad, iPhone eller computer.';
+ $('wifiFeedback').textContent='';
+ $('networkTestFeedback').textContent='';
+ paintNetwork();
+}
+$('networkBanner').onchange=()=>{if(draft)draft.network.banner=$('networkBanner').checked};
+$('networkSound').onchange=()=>{if(draft)draft.network.sound=$('networkSound').checked};
+$('wifiOpen').onclick=()=>{
+ if(!isAndroidNetworkDevice()||$('admin').hidden)return;
+ // Indbygget admin-testfase kræver ikke kode. Wi-Fi kan give systemadgang;
+ // kræv derfor stadig portalens gemte kode til selve denne genvej.
+ const entered=$('wifiPin').value;$('wifiPin').value='';
+ if(entered!==settings.pin){$('wifiFeedback').textContent='Indtast den korrekte administrationskode.';$('wifiPin').focus();return;}
+ $('wifiFeedback').textContent='Forsøger at åbne Wi-Fi. Hvis intet sker, brug Fullys Wifi/Settings PIN.';
+ // Fully understøtter intent: URL'er når Open URL Schemes in Other Apps er slået til.
+ // Start kun den specifikke Wi-Fi-aktivitet, aldrig Androids fulde indstillingsmenu.
+ try{location.href='intent:#Intent;action=android.settings.WIFI_SETTINGS;end'}
+ catch(e){$('wifiFeedback').textContent='Kunne ikke åbne Wi-Fi. Brug Fullys Wifi/Settings PIN.'}
+};
+function finishNetworkSpeech(owner){
+ if(networkSpeech!==owner)return;
+ clearTimeout(owner.timeout);networkSpeech=null;
+}
+function playNetworkSpeech(text,feedback){
+ if(networkSpeech||vhSpeechOwner||messageReminder||vhNameTimer||window.VHVideo?.isBusy()||document.hidden)return false;
+ try{if(window.speechSynthesis?.speaking||window.speechSynthesis?.pending)return false}catch(e){}
+ const native=vhHasFully();
+ if(!native&&(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function')){
+  if(feedback)feedback.textContent='Enheden understøtter ikke oplæsning.';
+  return false;
+ }
+ const owner={mode:native?'fully':'web',utterance:null,timeout:null};
+ networkSpeech=owner;
+ owner.timeout=setTimeout(()=>finishNetworkSpeech(owner),20000);
+ try{
+  if(native){
+   try{vhBindSpeech()}catch(e){}
+   fully.textToSpeech(text,'da_DK');
+  }else{
+   const u=new SpeechSynthesisUtterance(text);owner.utterance=u;u.lang='da-DK';u.rate=.9;
+   const voices=speechSynthesis.getVoices();
+   const voice=voices.find(v=>v.localService&&/^da(?:[-_]|$)/i.test(v.lang))||voices.find(v=>/^da(?:[-_]|$)/i.test(v.lang));
+   if(voice)u.voice=voice;
+   u.onend=()=>finishNetworkSpeech(owner);
+   u.onerror=()=>{finishNetworkSpeech(owner);if(feedback)feedback.textContent='Oplæsningen kunne ikke afspilles. Kontrollér enhedens tale- og lydindstillinger.'};
+   speechSynthesis.speak(u);
+  }
+  if(feedback)feedback.textContent='Talebesked sendt til oplæsning.';
+  return true;
+ }catch(e){
+  finishNetworkSpeech(owner);
+  if(feedback)feedback.textContent='Oplæsningen kunne ikke afspilles.';
+  return false;
+ }
+}
+function maybeNetworkVoice(){
+ if(networkState!=='offline'||networkAnnounced||!settings.network.sound||document.hidden)return;
+ if(networkSpeech||vhSpeechOwner||messageReminder||vhNameTimer||window.VHVideo?.isBusy())return;
+ try{if(window.speechSynthesis?.speaking||window.speechSynthesis?.pending)return}catch(e){}
+ // Markér forsøget før oplæsning: også ved fejl eller en genindlæsning under udfaldet.
+ networkAnnounced=true;rememberNetwork();
+ playNetworkSpeech(networkTitle()+'. Nogle funktioner virker muligvis ikke lige nu.');
+}
+$('networkTestSound').onclick=()=>{
+ const status=$('networkTestFeedback');status.textContent='';
+ if(networkSpeech||vhSpeechOwner||messageReminder||vhNameTimer||window.VHVideo?.isBusy()){status.textContent='Vent til den aktuelle oplæsning eller samtale er afsluttet.';return;}
+ if(!playNetworkSpeech('Internetforbindelsen er mistet. Nogle funktioner virker muligvis ikke lige nu.',status)&&!status.textContent)status.textContent='Vent til den aktuelle oplæsning er afsluttet, og prøv igen.';
+};
+function reportNetwork(ok){
+ clearTimeout(networkGraceTimer);networkGraceTimer=null;
+ if(ok){
+  networkState='online';networkFailureSince=null;networkAnnounced=false;rememberNetwork();
+ }else{
+  if(networkFailureSince===null)networkFailureSince=Date.now();
+  const remaining=NETWORK_GRACE-(Date.now()-networkFailureSince);
+  if(remaining<=0){networkState='offline';rememberNetwork();}
+  else{
+   networkState='pending';
+   networkGraceTimer=setTimeout(()=>checkNetwork(),remaining);
+  }
+ }
+ paintNetwork();maybeNetworkVoice();
+}
+function scheduleNetwork(){
+ clearTimeout(networkTimer);
+ networkTimer=setTimeout(checkNetwork,networkState==='online'?NETWORK_POLL:NETWORK_RETRY);
+}
+async function checkNetwork(){
+ if(navigator.onLine===false){
+  networkRequest?.abort();
+  reportNetwork(false);scheduleNetwork();return;
+ }
+ if(networkRequest)return;
+ const controller=new AbortController();networkRequest=controller;
+ const timeout=setTimeout(()=>controller.abort(),NETWORK_TIMEOUT);
+ try{
+  const url=new URL('./manifest.json',location.href);
+  url.searchParams.set('vhNetworkCheck',String(Date.now()));
+  const reply=await fetch(url.href,{cache:'no-store',signal:controller.signal,credentials:'same-origin'});
+  if(!reply.ok)throw Error('HTTP '+reply.status);
+  const manifest=await reply.json();
+  if(!manifest||typeof manifest.name!=='string'||typeof manifest.start_url!=='string')throw Error('Ikke portalens manifest');
+  reportNetwork(navigator.onLine!==false);
+ }catch(e){reportNetwork(false)}
+ finally{
+  clearTimeout(timeout);if(networkRequest===controller)networkRequest=null;
+  scheduleNetwork();
+ }
+}
+function startNetworkMonitor(){
+ window.addEventListener('offline',()=>{if(navigator.onLine===false){reportNetwork(false);checkNetwork()}});
+ window.addEventListener('online',checkNetwork);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkNetwork();maybeNetworkVoice()}});
+ window.addEventListener('pageshow',checkNetwork);
+ setInterval(maybeNetworkVoice,1000);
+ // Ved en genindlæsning under samme udfald: vis banneret med det samme,
+ // men genafspil ikke den allerede forsøgte advarsel.
+ if(networkFailureSince!==null){networkState='offline';paintNetwork()}
+ checkNetwork();paintNetwork();
+}
+
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){stopMessageReminder();vhCancelName();if(vhSpeechOwner?.mode==='web'){vhSpeechResult('VH_TTS_ERROR');try{speechSynthesis.cancel()}catch(e){}}if(vhOpeningUtterance){vhOpeningUtterance=null;try{speechSynthesis.cancel()}catch(e){}}}else{checkMessages();syncMessageReminder()}
 });
@@ -643,5 +841,6 @@ window.addEventListener('pagehide',stopMessageReminder);
 $('login').addEventListener('close',syncMessageReminder);
 $('lostDialog').addEventListener('close',syncMessageReminder);
 render();setInterval(clock,1000);checkMessages();setInterval(checkMessages,30000);setInterval(syncMessageReminder,1000);
+startNetworkMonitor();
 
 </script><script src="vh-video.js?v=1.7.11"></script></body></html>
