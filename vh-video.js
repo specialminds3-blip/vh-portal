@@ -9,6 +9,7 @@ const DEFAULT_URL=new URL('../vh-videotelefon/',location.href).href;
 let peer=null,call=null,localStream=null,state='idle',generation=0,timeout=null,ringTimer=null,audio=null,ready=false,ringSpeech=false,retryTimer=null,attempts=0,activeContact=null,verifyPending=null,libraryPromise=null,connectGeneration=0,unloading=false;
 let config=null,loading=false,playRetryTimer=null;
 let outgoingConfig=null,outgoingPeer=null,outgoingAttempt=null;
+let outgoingRelease=Promise.resolve();
 // Behold det oprindelige lagernavn, så eksisterende kontakter og valg ikke går tabt.
 const OUT_STORE='vh-portal-video-outgoing-test-v1';
 // An old cached HTML page must still be able to receive calls during an update.
@@ -37,7 +38,7 @@ function readConfig(){
  return {tablet:secure?randomKey():'',enabled:false,voice:true,url:DEFAULT_URL,contacts:[]};
 }
 function feedback(msg=''){$('feedback').textContent=msg}
-function status(text){$('status').textContent=text}
+function status(text){$('status').textContent=text+' · Videosignal 2'}
 function saveConfig(next){
  try{
   if(!secure||!keyValid(next.tablet))throw Error();
@@ -582,38 +583,65 @@ function silencePortal(){
   }
  }
 }
-// Separate call-control channel: media connections cannot reliably signal
-// cancellation until the recipient has answered. Bind control to the same nonce.
+// Confirm a live control connection before ringing, independent of media.
+// Keep the original protocol tag for the already updated personal links.
 const CONTROL_TAG='vh-call-control-v1', controlLinks=new Map();
+const CONTROL_BUILD='2', CALL_LEASE_MS=7000;
 let activeControl=null;
 function clearControlTimers(link){
  clearTimeout(link.readyTimer);clearInterval(link.pulse);clearInterval(link.watchdog);
 }
-function sendControl(link,type){
- if(!link.closed&&link.d.open)try{link.d.send({type,nonce:link.nonce});return true}catch(e){}
+function rawControl(link,type){
+ if(link.d.open)try{link.d.send({type,nonce:link.nonce});return true}catch(e){}
  return false;
 }
+function sendControl(link,type){return !link.closed&&rawControl(link,type)}
 function controlClosed(link){
  if(link.closed)return;
  link.closed=true;clearControlTimers(link);
  if(link.rejectReady){const reject=link.rejectReady;link.rejectReady=null;reject(Error('Opkald afbrudt'))}
  if(activeControl===link){activeControl=null;finish('Opkald afsluttet.')}
 }
+function closeControlTransport(link){
+ if(link.transportClosed)return;
+ link.transportClosed=true;clearTimeout(link.endRetry);clearTimeout(link.endDeadline);
+ try{link.d.close()}catch(e){}
+}
 function endCallControl(){
  const link=activeControl;activeControl=null;
  if(!link)return false;
- const sent=sendControl(link,'end');
+ const sent=rawControl(link,'end');
  controlClosed(link);
- setTimeout(()=>{try{link.d.close()}catch(e){}},sent?500:0);
+ if(sent){
+  // Do not tear down the outbound peer before the recipient has received END.
+  // Retry if the first packet is delayed or lost; old v1 callers still understand END.
+  let attempts=0;
+  const retry=()=>{
+   if(link.transportClosed||!link.d.open)return;
+   rawControl(link,'end');
+   if(++attempts<4)link.endRetry=setTimeout(retry,250);
+  };
+  link.endRetry=setTimeout(retry,180);
+  link.endDeadline=setTimeout(()=>closeControlTransport(link),1450);
+ }else closeControlTransport(link);
  return sent;
 }
 function watchControl(link){
- link.d.on('close',()=>controlClosed(link));
- link.d.on('error',()=>{controlClosed(link);try{link.d.close()}catch(e){}});
+ link.d.on('close',()=>{link.transportClosed=true;clearTimeout(link.endRetry);clearTimeout(link.endDeadline);controlClosed(link)});
+ link.d.on('error',()=>{controlClosed(link);closeControlTransport(link)});
  link.d.on('data',msg=>{
-  if(link.closed||!msg||msg.nonce!==link.nonce)return;
-  if(msg.type==='end'){controlClosed(link);try{link.d.close()}catch(e){}}
-  else if(msg.type==='ping')link.lastSeen=Date.now();
+  if(!msg||msg.nonce!==link.nonce)return;
+  if(msg.type==='end-ack'){
+   if(link.closed)closeControlTransport(link);
+   return;
+  }
+  if(msg.type==='end'){
+   rawControl(link,'end-ack');
+   controlClosed(link);
+   // Allow the acknowledgement to leave before closing the channel.
+   clearTimeout(link.endDeadline);
+   link.endDeadline=setTimeout(()=>closeControlTransport(link),300);
+  }else if(!link.closed&&msg.type==='ping')link.lastSeen=Date.now();
  });
 }
 function startCallControl(p,id,metadata){
@@ -628,7 +656,7 @@ function startCallControl(p,id,metadata){
   d.on('data',msg=>{
    if(link.closed||!link.rejectReady||msg?.type!=='ready'||msg.nonce!==link.nonce)return;
    link.rejectReady=null;clearTimeout(link.readyTimer);
-   sendControl(link,'ping');link.pulse=setInterval(()=>sendControl(link,'ping'),2000);
+   sendControl(link,'ping');link.pulse=setInterval(()=>sendControl(link,'ping'),1000);
    resolve();
   });
   link.readyTimer=setTimeout(()=>{
@@ -637,6 +665,7 @@ function startCallControl(p,id,metadata){
  });
 }
 function incomingControlKey(id,nonce){return id+':'+nonce}
+function controlIsLive(link){return !!(link&&!link.closed&&link.d.open&&Date.now()-link.lastSeen<=CALL_LEASE_MS)}
 function registerIncomingControl(p,d){
  const m=d.metadata;
  if(peer!==p||!eligible()||!config?.contacts?.some(x=>relativePeer(x.id)===d.peer)||
@@ -645,31 +674,38 @@ function registerIncomingControl(p,d){
  }
  const key=incomingControlKey(d.peer,m.nonce);
  if(controlLinks.has(key)){try{d.close()}catch(e){}return}
- const link={d,nonce:m.nonce,closed:false,lastSeen:Date.now(),created:Date.now()};
+ const link={d,nonce:m.nonce,closed:false,lastSeen:Date.now(),created:Date.now(),incoming:true};
  controlLinks.set(key,link);
  watchControl(link);
- const acknowledge=()=>sendControl(link,'ready');
+ const acknowledge=()=>{link.opened=true;link.lastSeen=Date.now();sendControl(link,'ready')};
  d.on('open',acknowledge);if(d.open)acknowledge();
  // Keep the closed nonce briefly, so a delayed media offer cannot start ringing.
  setTimeout(()=>{
   if(controlLinks.get(key)===link)controlLinks.delete(key);
-  if(activeControl!==link){controlClosed(link);try{d.close()}catch(e){}}
+  if(activeControl!==link){controlClosed(link);closeControlTransport(link)}
  },90000);
  link.watchdog=setInterval(()=>{
-  if(state!=='active'&&Date.now()-link.lastSeen>15000){
-   controlClosed(link);try{d.close()}catch(e){}
+  // Even if END and the channel's close event are both lost, an incoming
+  // invitation cannot keep ringing without fresh heartbeats from its caller.
+  if(!link.opened&&Date.now()-link.created<15000)return;
+  if((activeControl===link?state!=='active':true)&&Date.now()-link.lastSeen>CALL_LEASE_MS){
+   controlClosed(link);closeControlTransport(link);
   }
- },2000);
+ },500);
 }
 function bindIncomingControl(c){
- if(c.metadata?.control===undefined)return true; // Older caller links still work.
- if(c.metadata.control!==CONTROL_TAG)return false;
+ // Fail closed on old callers. An unmonitored offer is exactly what leads to
+ // ghost ringing. Existing invitation credentials remain valid after reload.
+ if(c.metadata?.control!==CONTROL_TAG)return false;
  const link=controlLinks.get(incomingControlKey(c.peer,c.metadata.nonce));
- if(!link||link.closed||!link.d.open)return false;
+ if(!controlIsLive(link))return false;
  activeControl=link;return true;
 }
 function pendingControl(){
  return [...controlLinks.values()].some(link=>!link.closed&&Date.now()-link.created<15000);
+}
+function canAnswerControl(){
+ return !!(activeControl?.incoming&&controlIsLive(activeControl));
 }
 
 function finish(message='',close=true){
@@ -677,7 +713,7 @@ function finish(message='',close=true){
  ++generation;clearTimeout(timeout);timeout=null;stopRing();const previous=call;call=null;activeContact=null;
  const sentEnd=endCallControl();
  if(close&&previous)try{previous.close()}catch(e){}
- destroyOutgoingPeer(sentEnd?600:0);releaseMedia();view('idle');
+ destroyOutgoingPeer(sentEnd?1600:0);releaseMedia();view('idle');
  if(wasOutgoing&&!unloading&&!document.hidden)openPicker(message);
  if(message)feedback(message);
  if(!unloading&&wasBusy){
@@ -707,6 +743,7 @@ function attachMedia(c){
 }
 $('answer').onclick=async()=>{
  if(state!=='incoming'||!call)return;
+ if(!canAnswerControl()){finish('Opkaldet er ikke længere aktivt.');return}
  const token=generation,c=call;stopRing();view('connecting');if($('connectingTitle'))$('connectingTitle').textContent='Forbinder …';$('connectingText').textContent='Starter kamera og mikrofon.';armTimeout(45000,'Videosamtalen kunne ikke forbindes. Prøv igen.');
  try{const stream=await capture(token);if(!stream||call!==c)return;c.answer(stream)}
  catch(e){
@@ -726,7 +763,7 @@ $('dialog').addEventListener('close',()=>{if(!$('dialog').open&&isBusy())finish(
 function destroyOutgoingPeer(delay=0){
  const p=outgoingPeer;outgoingPeer=null;
  const destroy=()=>{if(p&&!p.destroyed)try{p.destroy()}catch(e){}};
- if(delay)setTimeout(destroy,delay);else destroy();
+ if(delay){outgoingRelease=new Promise(resolve=>setTimeout(()=>{destroy();resolve()},delay));}else destroy();
 }
 async function dialOutgoing(id){
  if(isBusy()||!outgoingConfig.enabled)return;
@@ -744,7 +781,7 @@ async function dialOutgoing(id){
   // Start media during the contact button's user gesture, before network awaits.
   const stream=await capture(token);if(!stream||!current())return;
   $('connectingText').textContent='Forbinder til opkaldstjenesten …';
-  await loadPeer();if(!current())return;
+  await loadPeer();await outgoingRelease;if(!current())return;
   const p=new Peer(relativePeer(target.contact),{debug:1,pingInterval:5000});outgoingPeer=p;
   const live=()=>current()&&outgoingPeer===p;
   p.on('call',reject);
