@@ -1,7 +1,7 @@
-const VERSION='1.7.21';
+const VERSION='1.7.24';
 const CACHE='vh-portal-shell-'+VERSION;
 const BASE=new URL(self.registration.scope);
-const assets=['./index.html','./manifest.json','./vh-theme.css','./vh-logo.png','./icon-192.png','./icon-512.png','./vh-video.js?v=1.7.11','./jsQR.js?v=1.4.0','./qrcode.js','./peerjs.min.js'];
+const assets=['./index.html','./manifest.json','./vh-theme.css','./vh-logo.png','./icon-192.png','./icon-512.png','./vh-video.js?v=1.7.24','./jsQR.js?v=1.4.0','./qrcode.js','./peerjs.min.js'];
 const urls=assets.map(path=>new URL(path,BASE).href);
 const home=new URL('./index.html',BASE).href;
 const sharedUrls=['../vh-faelles/vh-header.css','../vh-faelles/vh-header.js'].map(p=>new URL(p,BASE).href);

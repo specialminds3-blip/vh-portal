@@ -582,11 +582,102 @@ function silencePortal(){
   }
  }
 }
+// Separate call-control channel: media connections cannot reliably signal
+// cancellation until the recipient has answered. Bind control to the same nonce.
+const CONTROL_TAG='vh-call-control-v1', controlLinks=new Map();
+let activeControl=null;
+function clearControlTimers(link){
+ clearTimeout(link.readyTimer);clearInterval(link.pulse);clearInterval(link.watchdog);
+}
+function sendControl(link,type){
+ if(!link.closed&&link.d.open)try{link.d.send({type,nonce:link.nonce});return true}catch(e){}
+ return false;
+}
+function controlClosed(link){
+ if(link.closed)return;
+ link.closed=true;clearControlTimers(link);
+ if(link.rejectReady){const reject=link.rejectReady;link.rejectReady=null;reject(Error('Opkald afbrudt'))}
+ if(activeControl===link){activeControl=null;finish('Opkald afsluttet.')}
+}
+function endCallControl(){
+ const link=activeControl;activeControl=null;
+ if(!link)return false;
+ const sent=sendControl(link,'end');
+ controlClosed(link);
+ setTimeout(()=>{try{link.d.close()}catch(e){}},sent?500:0);
+ return sent;
+}
+function watchControl(link){
+ link.d.on('close',()=>controlClosed(link));
+ link.d.on('error',()=>{controlClosed(link);try{link.d.close()}catch(e){}});
+ link.d.on('data',msg=>{
+  if(link.closed||!msg||msg.nonce!==link.nonce)return;
+  if(msg.type==='end'){controlClosed(link);try{link.d.close()}catch(e){}}
+  else if(msg.type==='ping')link.lastSeen=Date.now();
+ });
+}
+function startCallControl(p,id,metadata){
+ metadata.control=CONTROL_TAG;
+ const d=p.connect(id,{reliable:true,serialization:'json',metadata:{vhControl:CONTROL_TAG,nonce:metadata.nonce}});
+ if(!d)return Promise.reject(Error('Ingen opkaldsforbindelse'));
+ const link={d,nonce:metadata.nonce,closed:false,lastSeen:Date.now()};
+ activeControl=link;
+ return new Promise((resolve,reject)=>{
+  link.rejectReady=reject;
+  watchControl(link);
+  d.on('data',msg=>{
+   if(link.closed||!link.rejectReady||msg?.type!=='ready'||msg.nonce!==link.nonce)return;
+   link.rejectReady=null;clearTimeout(link.readyTimer);
+   sendControl(link,'ping');link.pulse=setInterval(()=>sendControl(link,'ping'),2000);
+   resolve();
+  });
+  link.readyTimer=setTimeout(()=>{
+   if(link.rejectReady){link.rejectReady=null;reject(Error('Modtageren er ikke klar'))}
+  },12000);
+ });
+}
+function incomingControlKey(id,nonce){return id+':'+nonce}
+function registerIncomingControl(p,d){
+ const m=d.metadata;
+ if(peer!==p||!eligible()||!config?.contacts?.some(x=>relativePeer(x.id)===d.peer)||
+    m?.vhControl!==CONTROL_TAG||!keyValid(m.nonce)||controlLinks.size>=24){
+  try{d.close()}catch(e){}return;
+ }
+ const key=incomingControlKey(d.peer,m.nonce);
+ if(controlLinks.has(key)){try{d.close()}catch(e){}return}
+ const link={d,nonce:m.nonce,closed:false,lastSeen:Date.now(),created:Date.now()};
+ controlLinks.set(key,link);
+ watchControl(link);
+ const acknowledge=()=>sendControl(link,'ready');
+ d.on('open',acknowledge);if(d.open)acknowledge();
+ // Keep the closed nonce briefly, so a delayed media offer cannot start ringing.
+ setTimeout(()=>{
+  if(controlLinks.get(key)===link)controlLinks.delete(key);
+  if(activeControl!==link){controlClosed(link);try{d.close()}catch(e){}}
+ },90000);
+ link.watchdog=setInterval(()=>{
+  if(state!=='active'&&Date.now()-link.lastSeen>15000){
+   controlClosed(link);try{d.close()}catch(e){}
+  }
+ },2000);
+}
+function bindIncomingControl(c){
+ if(c.metadata?.control===undefined)return true; // Older caller links still work.
+ if(c.metadata.control!==CONTROL_TAG)return false;
+ const link=controlLinks.get(incomingControlKey(c.peer,c.metadata.nonce));
+ if(!link||link.closed||!link.d.open)return false;
+ activeControl=link;return true;
+}
+function pendingControl(){
+ return [...controlLinks.values()].some(link=>!link.closed&&Date.now()-link.created<15000);
+}
+
 function finish(message='',close=true){
  const wasBusy=isBusy(),wasOutgoing=!!outgoingAttempt;outgoingAttempt=null;
  ++generation;clearTimeout(timeout);timeout=null;stopRing();const previous=call;call=null;activeContact=null;
+ const sentEnd=endCallControl();
  if(close&&previous)try{previous.close()}catch(e){}
- destroyOutgoingPeer();releaseMedia();view('idle');
+ destroyOutgoingPeer(sentEnd?600:0);releaseMedia();view('idle');
  if(wasOutgoing&&!unloading&&!document.hidden)openPicker(message);
  if(message)feedback(message);
  if(!unloading&&wasBusy){
@@ -632,9 +723,10 @@ $('dialog').addEventListener('close',()=>{if(!$('dialog').open&&isBusy())finish(
 // Use the very same relative peer identity and authenticated metadata as
 // the ordinary caller page. This independent peer lives ONLY for one call.
 // The existing tablet peer remains registered and refuses other calls while busy.
-function destroyOutgoingPeer(){
+function destroyOutgoingPeer(delay=0){
  const p=outgoingPeer;outgoingPeer=null;
- if(p&&!p.destroyed)try{p.destroy()}catch(e){}
+ const destroy=()=>{if(p&&!p.destroyed)try{p.destroy()}catch(e){}};
+ if(delay)setTimeout(destroy,delay);else destroy();
 }
 async function dialOutgoing(id){
  if(isBusy()||!outgoingConfig.enabled)return;
@@ -669,6 +761,8 @@ async function dialOutgoing(id){
    try{
     const metadata=await outgoingProof(target);
     if(!live())return;
+    await startCallControl(p,tabletPeer(target.tablet),metadata);
+    if(!live()||!activeControl||activeControl.closed)return;
     const c=p.call(tabletPeer(target.tablet),stream,{metadata});
     if(!c)throw Error();
     attachMedia(c);
@@ -691,6 +785,7 @@ async function incoming(p,c){
   const valid=await verifyProof(contact,c.metadata);
   const stillAllowed=config.contacts.some(x=>x.id===contact.id&&x.secret===contact.secret);
   if(!valid||closed||peer!==p||!eligible()||!stillAllowed||isBusy()){reject(c);return}
+  if(!bindIncomingControl(c)){reject(c);return}
   ++generation;activeContact=config.contacts.find(x=>x.id===contact.id);attachMedia(c);
   // Markér optaget før andre apps stoppes, så der ikke startes kalender-TTS.
   state='incoming';silencePortal();
@@ -729,7 +824,7 @@ function socketHealthy(p){
  if(!p||p.destroyed||p.disconnected||!p.open)return false;
  try{return typeof p.socket?._wsOpen==='function'?p.socket._wsOpen():true}catch(e){return false}
 }
-function busyConnection(){return state!=='idle'||!!verifyPending}
+function busyConnection(){return state!=='idle'||!!verifyPending||pendingControl()}
 function retry(p, conflict=false){
  if(peer!==p||retryTimer||!eligible()||unloading||navigator.onLine===false)return;
  const delay=conflict?30000:Math.min(30000,1000*Math.pow(2,Math.min(attempts++,5)));
@@ -754,6 +849,7 @@ async function connect(){
   const p=new Peer(peerId(),{debug:1,pingInterval:5000});peer=p;loading=false;
   p.on('open',()=>{if(peer!==p)return;ready=true;attempts=0;connectedAt=Date.now();clearTimeout(retryTimer);retryTimer=null;status(readyStatus(),true)});
   p.on('call',c=>handleIncoming(p,c));
+  p.on('connection',d=>registerIncomingControl(p,d));
   p.on('disconnected',()=>{if(peer!==p)return;ready=false;status('Forbindelse afbrudt – prøver igen');retry(p)});
   p.on('close',()=>{if(peer!==p)return;ready=false;status('Ikke forbundet – prøver igen');if(state!=='idle')finish('Forbindelsen er lukket.');retry(p)});
   p.on('error',e=>{
