@@ -1,3 +1,39 @@
+# Vores Hverdag – Portal 1.7.16 · Find
+
+Baseret på GitHub-portal 1.7.15. Erstat `index.html` og `sw.js` i vh-portal.
+Find tilføjes i administrationen, skjult som standard, uden at ændre de andre apps.
+Tre tryk på VH-logoet → Find → sæt flueben → Gem og afslut.
+Find åbner en selvstændig HTTPS-side med Hjem-link til den relevante portal.
+På Simply: upload også den nye `find-husk.php` til mappen `/find`.
+Parring, frivillig deling og den eksisterende Android-afsender er uændret.
+Find skal være åben for at modtage positioner. Den gemte parring er lokal i
+Find-sidens browser/WebView – en ny modtager skal parres separat.
+
+---
+
+# Vores Hverdag – Portal 1.7.15 (test af fingerhjælp)
+
+Baseret på den seneste GitHub-portal 1.7.14 (ikke Simply-testen).
+Upload kun index.html og sw.js til det eksisterende GitHub-repository.
+De øvrige filer er uændrede. Eksisterende indstillinger bevares.
+
+Tre tryk på VH-logoet → Tilgængelighed – hjælp ved berøring.
+Slå funktionen til, test talebeskeden, og vælg Gem og afslut.
+Standard: slået fra, advarsel efter 1 sekund, gentag efter 5 sekunder.
+Gælder iPad/iPhone; ændrer ikke Androids eksisterende native løsning.
+
+Test på iPad: Kontrollér først almindeligt tryk med én finger. Hold derefter
+to fingre på forsiden i mindst et sekund, fortsæt i 7–10 sekunder, og løft
+den ene finger. Gentag i en underapp på samme domæne og i Forenklet adgang.
+Advarsler skal ikke gentages efter løft; allerede påbegyndt tale må afsluttes.
+Ved anden aktiv tale/samtale springes forsøget over for at undgå afbrydelser.
+Safari kan kræve en forudgående brugerhandling for oplæsning. Testknappen
+hjælper med at afklare om dansk tale er tilgængelig. iOS-systembevægelser
+og indhold fra andre domæner kan ikke kontrolleres af portalen. Blokering
+af tryk er derfor bedst mulig, ikke en garanti. Fysisk iPad-test udestår.
+
+---
+
 # Vores Hverdag – Portal 1.7.13
 
 Ny administration: **Netværk og Wi-Fi** med Android-genvej til Wi-Fi-
