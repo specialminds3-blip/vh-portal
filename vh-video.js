@@ -6,8 +6,10 @@ const $=id=>document.getElementById('vhVideo-'+id);
 const byId=id=>document.getElementById(id);
 const STORE='vh-portal-video-inbound-v1',VERSION='vh-inbound-0.2',MAX_CONTACTS=12;
 const DEFAULT_URL=new URL('../vh-videotelefon/',location.href).href;
-let peer=null,call=null,localStream=null,state='idle',generation=0,timeout=null,ringTimer=null,audio=null,ready=false,ringSpeech=false,retryTimer=null,attempts=0,activeContact=null,verifyPending=null,libraryPromise=null,connectGeneration=0,unloading=false;
+let peer=null,call=null,localStream=null,state='idle',generation=0,timeout=null,ringTimer=null,voiceTimer=null,ringEpoch=0,audio=null,ready=false,ringSpeech=null,retryTimer=null,attempts=0,activeContact=null,verifyPending=null,libraryPromise=null,connectGeneration=0,unloading=false;
 let config=null,loading=false,playRetryTimer=null;
+const ringChimes=new Set();
+let ringUtterance=null,ringUtteranceAt=0;
 let outgoingConfig=null,outgoingPeer=null,outgoingAttempt=null;
 let outgoingRelease=Promise.resolve();
 // Behold det oprindelige lagernavn, så eksisterende kontakter og valg ikke går tabt.
@@ -32,10 +34,10 @@ function readConfig(){
   const c=JSON.parse(localStorage.getItem(STORE)||'null');
   if(c&&keyValid(c.tablet)&&Array.isArray(c.contacts)){
    const contacts=c.contacts.filter(x=>x&&keyValid(x.id)&&keyValid(x.secret)&&typeof x.name==='string'&&x.name.trim()).slice(0,MAX_CONTACTS).map(x=>({id:x.id,secret:x.secret,name:x.name.trim().slice(0,60),phone:normalSmsNumber(x.phone)||'',photo:typeof x.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x.photo)?x.photo:''}));
-   return {tablet:c.tablet,enabled:c.enabled===true,voice:c.voice!==false,url:validUrl(c.url)||DEFAULT_URL,contacts};
+   return {tablet:c.tablet,enabled:c.enabled===true,voice:c.voice!==false,chime:typeof c.chime==='boolean'?c.chime:c.voice===false,url:validUrl(c.url)||DEFAULT_URL,contacts};
   }
  }catch(e){}
- return {tablet:secure?randomKey():'',enabled:false,voice:true,url:DEFAULT_URL,contacts:[]};
+ return {tablet:secure?randomKey():'',enabled:false,voice:true,chime:false,url:DEFAULT_URL,contacts:[]};
 }
 function feedback(msg=''){$('feedback').textContent=msg}
 function status(text){$('status').textContent=text+' · Videosignal 2'}
@@ -56,7 +58,7 @@ function openAdmin(){
  for(const id of ['inDirection','outDirection','inSettings'])if($(id))$(id).open=false;
  if($('settingsFeedback'))$('settingsFeedback').textContent='';
  if($('outLinkFeedback'))$('outLinkFeedback').textContent='';
- $('enabled').checked=config.enabled;$('voice').checked=config.voice;$('relativeUrl').value=config.url;
+ $('enabled').checked=config.enabled;$('voice').checked=config.voice;if($('chime'))$('chime').checked=config.chime;$('relativeUrl').value=config.url;
  feedback();renderAdmin();if(outgoingAvailable){outFeedback();renderOutgoingAdmin();}
 }
 function initials(name){return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]?.toUpperCase()||'').join('')||'?'};
@@ -492,8 +494,8 @@ function settingsFeedback(msg){if($('settingsFeedback'))$('settingsFeedback').te
 $('save').onclick=()=>{
  const url=validUrl($('relativeUrl').value.trim());
  if(!url){settingsFeedback('Indtast et gyldigt HTTPS-link til pårørendes opkaldsside.');return}
- if(!saveConfig({...config,voice:$('voice').checked,url})){settingsFeedback('Indstillingerne kunne ikke gemmes.');return}
- renderAdmin();settingsFeedback('Ringeindstillinger gemt.');refreshReception();
+ if(!saveConfig({...config,voice:$('voice').checked,chime:$('chime')?$('chime').checked:config.chime,url})){settingsFeedback('Indstillingerne kunne ikke gemmes.');return}
+ renderAdmin();settingsFeedback('Ringeindstillinger gemt.');if($('chime'))$('chime').checked=config.chime;refreshReception();
 };
 function prepareAudio(){
  if(!eligible())return;
@@ -501,7 +503,7 @@ function prepareAudio(){
 }
 function chime(){
  if(!audio||audio.state!=='running')return;
- try{const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=660;gain.gain.setValueAtTime(.16,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.4);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.42)}catch(e){}
+ try{const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=660;gain.gain.setValueAtTime(.32,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.4);osc.connect(gain);gain.connect(audio.destination);ringChimes.add(osc);osc.onended=()=>{ringChimes.delete(osc);try{osc.disconnect();gain.disconnect()}catch(e){}};osc.start();osc.stop(audio.currentTime+.42)}catch(e){}
 }
 $('sound').onclick=async()=>{
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error();audio=audio||new AC();await audio.resume();chime();settingsFeedback('Ringelyd aktiveret i denne session.')}
@@ -509,24 +511,62 @@ $('sound').onclick=async()=>{
 };
 document.addEventListener('pointerdown',prepareAudio,true);
 document.addEventListener('keydown',prepareAudio,true);
+// Keep ringing and speech tied to the exact incoming-call lifetime.
 function stopRing(){
+ ++ringEpoch;
  clearInterval(ringTimer);ringTimer=null;
- if(ringSpeech){
-  try{if(typeof fully!=='undefined'&&typeof fully.stopTextToSpeech==='function')fully.stopTextToSpeech();else window.speechSynthesis?.cancel()}catch(e){}
-  ringSpeech=false;
- }
-}
-function sayCaller(c){
- if(!config.voice)return;
+ clearInterval(voiceTimer);voiceTimer=null;
+ for(const osc of ringChimes)try{osc.stop()}catch(e){}
+ ringChimes.clear();
+ const mode=ringSpeech;ringSpeech=null;ringUtterance=null;
  try{
-  const text=c.name+' ringer til dig. Tryk på den grønne knap for at svare.';
-  if(typeof fully!=='undefined'&&typeof fully.textToSpeech==='function'){ringSpeech=true;fully.textToSpeech(text,'da_DK')}
-  else if(window.speechSynthesis&&typeof SpeechSynthesisUtterance==='function'){
-   const u=new SpeechSynthesisUtterance(text);u.lang='da-DK';ringSpeech=true;u.onend=u.onerror=()=>ringSpeech=false;window.speechSynthesis.speak(u)
-  }
- }catch(e){ringSpeech=false}
+  if(mode==='native'&&typeof fully!=='undefined'&&typeof fully.stopTextToSpeech==='function')fully.stopTextToSpeech();
+  else if(mode==='web')window.speechSynthesis?.cancel();
+ }catch(e){}
 }
-function startRing(c){prepareAudio();chime();ringTimer=setInterval(chime,2500);sayCaller(c)}
+function startRing(c){
+ stopRing();
+ const epoch=ringEpoch;
+ const live=()=>epoch===ringEpoch&&state==='incoming';
+ prepareAudio();
+ function startChime(){
+  if(!live()||ringTimer!==null)return;
+  chime();ringTimer=setInterval(()=>{if(live())chime()},2500);
+ }
+ // Existing voice-enabled setups now default to voice only. If voice is
+ // disabled, or unsupported, do not leave the incoming call silent.
+ if(config.chime||!config.voice)startChime();
+ if(!config.voice)return;
+ const text=c.name+' ringer. Tryk på den grønne knap.';
+ function say(){
+  if(!live())return;
+  try{
+   if(typeof fully!=='undefined'&&typeof fully.textToSpeech==='function'){
+    // The existing Android/Fully bridge starts a fresh utterance each time.
+    // Avoid a separate stop command between announcements.
+    ringSpeech='native';
+    fully.textToSpeech(text,'da_DK');
+    return;
+   }
+  }catch(e){ringSpeech=null}
+  try{
+   const speech=window.speechSynthesis;
+   if(speech&&typeof SpeechSynthesisUtterance==='function'){
+    if(ringUtterance&&Date.now()-ringUtteranceAt<12000)return;
+    if(ringUtterance){ringUtterance=null;speech.cancel()}
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='da-DK';ringSpeech='web';ringUtterance=u;ringUtteranceAt=Date.now();
+    u.onend=()=>{if(live()&&ringUtterance===u)ringUtterance=null};
+    u.onerror=()=>{if(live()&&ringUtterance===u){ringUtterance=null;startChime()}};
+    speech.speak(u);
+    return;
+   }
+  }catch(e){ringUtterance=null}
+  startChime();
+ }
+ say();
+ voiceTimer=setInterval(say,5000);
+}
 function resetPlaybackHint(){
  $('audioHint').hidden=true;const v=$('remote');v.removeAttribute('role');v.removeAttribute('tabindex');v.removeAttribute('aria-label');
 }

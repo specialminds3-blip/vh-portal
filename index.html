@@ -135,7 +135,7 @@
 #trigger:not(.vh-logo-holdable) .vh-logo-hold-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;display:none}
 #trigger:not(.vh-logo-holdable) .vh-logo-hold-ring path{fill:none;stroke:#21834e;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100 100;stroke-dashoffset:100}
 #trigger:not(.vh-logo-holdable).vh-logo-holding .vh-logo-hold-ring{display:block}
-#trigger:not(.vh-logo-holdable).vh-logo-holding .vh-logo-hold-ring path{animation:vhPortalFallbackRing 3s linear both}
+#trigger:not(.vh-logo-holdable).vh-logo-holding .vh-logo-hold-ring path{animation:vhPortalFallbackRing 5s linear both}
 @keyframes vhPortalFallbackRing{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){#trigger:not(.vh-logo-holdable).vh-logo-holding .vh-logo-hold-ring path{animation-timing-function:steps(5,end)}}
 /* Stable icon sizes for one or two apps. No runtime size observation. */
@@ -174,7 +174,9 @@
   <h3>Personer, der kan ringe hertil</h3>
   <div id="vhVideo-contacts"></div>
   <details class="vh-video-settings" id="vhVideo-inSettings"><summary>Ringelyd og avancerede indstillinger</summary>
-   <label><input id="vhVideo-voice" type="checkbox"> Læs den pårørendes navn op ved opkald</label>
+   <label><input id="vhVideo-voice" type="checkbox"> Gentag verbal guidning hvert 5. sekund</label>
+   <label><input id="vhVideo-chime" type="checkbox"> Brug også almindelig ringetone</label>
+   <p class="vh-video-note">Når verbal guidning er slået fra, bruges ringetonen i stedet.</p>
    <label>Adresse til pårørendes opkaldsside<input id="vhVideo-relativeUrl" type="url" autocomplete="off"></label>
    <p class="vh-video-note">Lad normalt denne adresse være uændret.</p>
    <button type="button" class="primary vh-video-action" id="vhVideo-save">Gem ringeindstillinger</button>
@@ -586,7 +588,7 @@ if(window.VHLogo&&typeof window.VHLogo.bind==='function'){
  window.VHLogo.bind(portalLogo,{onHold:requestPortalAdmin,canStart:adminEntryAvailable});
 }else{
  // Reserve til enheder med en ældre offline-cache eller midlertidigt manglende fællesfil.
- const ADMIN_HOLD_MS=3000, LOGO_MOVE_MARGIN=24;
+ const ADMIN_HOLD_MS=5000, LOGO_MOVE_MARGIN=24;
  let logoGesture=null,holdTimer=null,suppressLogoClick=false;
 function clearLogoHoldTimer(){
  clearTimeout(holdTimer);holdTimer=null;
@@ -1193,4 +1195,4 @@ $('touchHelpTest').onclick=()=>{
 render();setInterval(clock,1000);checkMessages();setInterval(checkMessages,30000);setInterval(syncMessageReminder,1000);
 startNetworkMonitor();
 
-</script><script src="vh-video.js?v=1.7.27"></script></body></html>
+</script><script src="vh-video.js?v=1.7.28"></script></body></html>
