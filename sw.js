@@ -1,20 +1,20 @@
-const VERSION='1.7.32';
+const VERSION='1.7.33';
 const CACHE='vh-portal-shell-'+VERSION;
 const BASE=new URL(self.registration.scope);
 const assets=['./index.html','./manifest.json','./vh-theme.css','./vh-logo.png','./icon-192.png','./icon-512.png','./vh-video.js?v=1.7.28','./jsQR.js?v=1.4.0','./qrcode.js','./peerjs.min.js'];
 const urls=assets.map(path=>new URL(path,BASE).href);
 const home=new URL('./index.html',BASE).href;
-const calendarUrl=new URL('../vh-faelles/vh-calendar-v1.js',BASE).href;
-const sharedUrls=['../vh-faelles/vh-header.css','../vh-faelles/vh-header.js','../vh-faelles/vh-calendar-v1.js'].map(p=>new URL(p,BASE).href);
+const calendarUrl=['../vh-faelles/vh-calendar-v2.js','../vh-faelles/vh-ical-parser-v1.js'].map(p=>new URL(p,BASE).href);
+const sharedUrls=['../vh-faelles/vh-header.css','../vh-faelles/vh-header.js','../vh-faelles/vh-calendar-v2.js','../vh-faelles/vh-ical-parser-v1.js'].map(p=>new URL(p,BASE).href);
 
 // Gem kun portalens egne offentlige statiske filer, så administration og
 // Wi-Fi-genvej kan åbnes igen offline efter én succesfuld installation.
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(async cache=>{
   // Den nye kalenderfunktion skal være tilgængelig før versionen aktiveres.
-  await cache.addAll([...urls,calendarUrl].map(url=>new Request(url,{cache:'reload'})));
+  await cache.addAll([...urls,...calendarUrl].map(url=>new Request(url,{cache:'reload'})));
   // Fælles topbjælke hentes online, med tidligere kopi som offline-reserve.
-  await Promise.all(sharedUrls.filter(url=>url!==calendarUrl).map(url=>cache.add(new Request(url,{cache:'reload'})).catch(()=>{})));
+  await Promise.all(sharedUrls.filter(url=>!calendarUrl.includes(url)).map(url=>cache.add(new Request(url,{cache:'reload'})).catch(()=>{})));
  }));
 });
 self.addEventListener('message',e=>{if(e.data==='ACTIVATE')self.skipWaiting()});
