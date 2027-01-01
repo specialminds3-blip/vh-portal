@@ -1,4 +1,4 @@
-const VERSION='1.7.31';
+const VERSION='1.7.32';
 const CACHE='vh-portal-shell-'+VERSION;
 const BASE=new URL(self.registration.scope);
 const assets=['./index.html','./manifest.json','./vh-theme.css','./vh-logo.png','./icon-192.png','./icon-512.png','./vh-video.js?v=1.7.28','./jsQR.js?v=1.4.0','./qrcode.js','./peerjs.min.js'];

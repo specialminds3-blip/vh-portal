@@ -145,7 +145,95 @@
 #home #grid[data-vh-count="2"] .tile[data-vh-phone-icon] .emoji{font-size:clamp(48px,min(32vw,26vh),230px)}
 #home #grid[data-vh-count="1"] .tile img{width:clamp(64px,min(48vw,35vh),300px);height:clamp(64px,min(48vw,35vh),300px);object-fit:contain}
 #home #grid[data-vh-count="2"] .tile img{width:clamp(48px,min(27vw,24vh),200px);height:clamp(48px,min(27vw,24vh),200px);object-fit:contain}
-</style></head><body><main id="home"><div class="vh-network-banner" hidden role="status" aria-live="polite"><strong></strong><span>Nogle funktioner virker muligvis ikke lige nu.</span></div><div id="vhHomeHeading"><button type="button" class="vh-logo" id="trigger" aria-label="Forside" draggable="false"><img src="vh-logo.png" alt="VH" draggable="false"><svg class="vh-logo-hold-ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path pathLength="100" d="M50 3 H81 Q97 3 97 19 V81 Q97 97 81 97 H19 Q3 97 3 81 V19 Q3 3 19 3 H50"/></svg></button><h1 id="portalTitle">Portal</h1></div><div id="greeting"></div><div id="date"></div><div class="grid" id="grid"></div><footer id="lostFooter" hidden><button type="button" id="lostOpen">Har du fundet denne telefon?</button></footer></main><section id="viewer" hidden><div class="vh-network-banner" hidden role="status" aria-live="polite"><strong></strong><span>Nogle funktioner virker muligvis ikke lige nu.</span></div><header><button id="back">🏠 Tilbage</button><strong id="name"></strong></header><iframe id="frame" title="Valgt hjælpemiddel" allow="autoplay; camera; microphone; fullscreen" allowfullscreen></iframe></section><main id="admin" hidden><div class="vh-network-banner" hidden role="status" aria-live="polite"><strong></strong><span>Nogle funktioner virker muligvis ikke lige nu.</span></div><h1>Administration</h1><p id="notice" role="alert"></p><h2>Apps</h2><p>Sæt flueben ved de apps, der skal vises. Tryk på appens navn for flere indstillinger.</p><div id="editApps"></div><section class="app-card"><div class="app-summary"><button type="button" class="app-toggle" id="appearanceToggle" aria-expanded="false" aria-controls="appearanceBody">Portalens udseende</button><button type="button" id="appearanceArrow" aria-label="Fold ud" aria-controls="appearanceBody">▾</button></div><div class="app-body" id="appearanceBody" hidden><label>Portalens overskrift<input id="titleText" maxlength="60"></label><label>Knapstørrelse <select id="tileSize"><option value="small">Små</option><option value="medium">Mellemstore</option><option value="large">Store</option></select></label><label>Baggrundsfarve <input id="background" type="color"></label><label><input id="speak" type="checkbox"> Læs knappens navn op</label><label><input id="compact" type="checkbox"> Udnyt hele skærmens bredde</label><label>Kolonner <select id="cols"><option>1</option><option>2</option><option>3</option></select></label><label><input id="showDate" type="checkbox"> Vis dato</label><label><input id="showClock" type="checkbox"> Vis ur</label><label><input id="showGreeting" type="checkbox"> Vis velkomsthilsen</label><label>Personlig hilsen (tom = automatisk)<input id="greetingText" maxlength="100"></label></div></section><details class="app-card" id="lostDetails"><summary class="backup-summary">Mistet telefon</summary><div class="app-body">
+.vh-cal-panel {display:grid;gap:12px}
+.vh-cal-panel [hidden]{display:none!important}
+.vh-cal-panel .vh-cal-section {border-top:1px solid #c8d6df;padding-top:12px;margin-top:12px}
+.vh-cal-panel h3{margin:0 0 8px}
+.vh-cal-panel p,.vh-cal-panel li{font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.vh-cal-panel label{display:block;margin:10px 0}
+.vh-cal-panel input,.vh-cal-panel textarea{width:100%;max-width:100%;font:inherit;padding:12px;border:1px solid #aab8c5;border-radius:8px;background:white;color:#203040}
+.vh-cal-panel button{margin:4px 4px 4px 0;min-height:44px}
+.vh-cal-panel .vh-cal-code{display:block;text-align:center;letter-spacing:.13em;font-size:clamp(28px,8vw,48px);font-weight:bold;font-variant-numeric:tabular-nums;padding:12px;border-radius:12px;background:#e6f4ea;color:#185b32;margin:8px 0}
+.vh-cal-panel .vh-cal-guide{background:#edf4fa;padding:12px;border-radius:10px}
+.vh-cal-panel .vh-cal-guide summary{font-weight:bold;cursor:pointer}
+.vh-cal-panel .vh-cal-guide ol{padding-left:22px}
+.vh-cal-panel .vh-cal-guide li{margin:10px 0}
+.vh-cal-panel .vh-cal-note{color:#526371}
+.vh-cal-panel [role=status]{min-height:1.3em;color:#28566d}
+</style></head><body><main id="home"><div class="vh-network-banner" hidden role="status" aria-live="polite"><strong></strong><span>Nogle funktioner virker muligvis ikke lige nu.</span></div><div id="vhHomeHeading"><button type="button" class="vh-logo" id="trigger" aria-label="Forside" draggable="false"><img src="vh-logo.png" alt="VH" draggable="false"><svg class="vh-logo-hold-ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path pathLength="100" d="M50 3 H81 Q97 3 97 19 V81 Q97 97 81 97 H19 Q3 97 3 81 V19 Q3 3 19 3 H50"/></svg></button><h1 id="portalTitle">Portal</h1></div><div id="greeting"></div><div id="date"></div><div class="grid" id="grid"></div><footer id="lostFooter" hidden><button type="button" id="lostOpen">Har du fundet denne telefon?</button></footer></main><section id="viewer" hidden><div class="vh-network-banner" hidden role="status" aria-live="polite"><strong></strong><span>Nogle funktioner virker muligvis ikke lige nu.</span></div><header><button id="back">🏠 Tilbage</button><strong id="name"></strong></header><iframe id="frame" title="Valgt hjælpemiddel" allow="autoplay; camera; microphone; fullscreen" allowfullscreen></iframe></section><main id="admin" hidden><div class="vh-network-banner" hidden role="status" aria-live="polite"><strong></strong><span>Nogle funktioner virker muligvis ikke lige nu.</span></div><h1>Administration</h1><p id="notice" role="alert"></p><h2>Apps</h2><p>Sæt flueben ved de apps, der skal vises. Tryk på appens navn for flere indstillinger.</p><div id="editApps"></div><section class="app-card"><div class="app-summary"><button type="button" class="app-toggle" id="appearanceToggle" aria-expanded="false" aria-controls="appearanceBody">Portalens udseende</button><button type="button" id="appearanceArrow" aria-label="Fold ud" aria-controls="appearanceBody">▾</button></div><div class="app-body" id="appearanceBody" hidden><label>Portalens overskrift<input id="titleText" maxlength="60"></label><label>Knapstørrelse <select id="tileSize"><option value="small">Små</option><option value="medium">Mellemstore</option><option value="large">Store</option></select></label><label>Baggrundsfarve <input id="background" type="color"></label><label><input id="speak" type="checkbox"> Læs knappens navn op</label><label><input id="compact" type="checkbox"> Udnyt hele skærmens bredde</label><label>Kolonner <select id="cols"><option>1</option><option>2</option><option>3</option></select></label><label><input id="showDate" type="checkbox"> Vis dato</label><label><input id="showClock" type="checkbox"> Vis ur</label><label><input id="showGreeting" type="checkbox"> Vis velkomsthilsen</label><label>Personlig hilsen (tom = automatisk)<input id="greetingText" maxlength="100"></label></div></section><details class="app-card" id="vhCalDetails">
+ <summary class="backup-summary">Kalender · Forbind portaler</summary>
+ <div class="app-body vh-cal-panel">
+  <div id="vhCalLock">
+   <p>Indtast portalens administrationskode for at administrere og dele kalenderforbindelser.</p>
+   <label>Administrationskode<input id="vhCalPin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+   <button id="vhCalUnlock" type="button" class="primary">Åbn kalenderdeling</button>
+   <p id="vhCalLockStatus" role="status"></p>
+  </div>
+  <div id="vhCalContent" hidden>
+   <details class="vh-cal-guide" id="vhCalGuide">
+    <summary>Vejledning: Opret eller find Google-kalenderforbindelsen</summary>
+    <p>Har du allerede et <strong>/exec-link</strong> og <strong>ACCESS_KEY</strong>, kan du springe vejledningen over.</p>
+    <ol>
+     <li><strong>Find kalenderens ID.</strong> Åbn <a href="https://calendar.google.com/calendar/u/0/r/settings" target="_blank" rel="noopener noreferrer">Google Kalender</a> i browseren. På telefonen kan du vælge computerudgave; på PC er det normalt lettest. Vælg den relevante kalender under indstillinger, find <em>Integrer kalender</em>, og kopiér kalender-ID'et. Brug helst en særskilt kalender til beskeder, og gør den ikke offentlig.</li>
+     <li><strong>Åbn Apps Script.</strong> Gå til <a href="https://script.google.com/" target="_blank" rel="noopener noreferrer">Google Apps Script</a>. Åbn dit eksisterende projekt, eller opret et nyt og indsæt Vores Hverdag-koden.
+      <button id="vhCalCopyScript" type="button">Kopiér Apps Script-koden</button></li>
+     <li><strong>Gem egenskaberne.</strong> I projektindstillinger (tandhjulet) tilføjes scriptegenskaberne <code>CALENDAR_ID</code> (det ID, du kopierede) og <code>ACCESS_KEY</code> (en hemmelig nøgle på mindst 32 tegn). Behold den eksisterende nøgle, hvis kalenderen allerede er tilsluttet andre enheder.
+      <button id="vhCalNewKey" type="button">Lav og kopiér en ny adgangsnøgle</button></li>
+     <li><strong>Find linket.</strong> I Apps Script: Implementer → Administrer implementeringer. Kopiér den eksisterende webapp-adresse, der slutter på <code>/exec</code>. For et nyt projekt: vælg Ny implementering → Webapp → Udfør som mig → Adgang: Alle, hvis din Google-konto tillader det. Godkend Googles tilladelser. Koden afviser adgang uden den hemmelige nøgle.</li>
+     <li><strong>Indsæt oplysningerne herunder.</strong> Det er Apps Script-linket og ACCESS_KEY, der skal ind i portalen – ikke kalenderens Google-ID.</li>
+    </ol>
+    <p>Officiel hjælp: <a href="https://developers.google.com/apps-script/guides/web" target="_blank" rel="noopener noreferrer">Webapps</a> · <a href="https://developers.google.com/apps-script/guides/properties" target="_blank" rel="noopener noreferrer">Scriptegenskaber</a>.</p>
+   </details>
+   <section class="vh-cal-section">
+    <h3>Kalenderforbindelse</h3>
+    <p id="vhCalSaved"></p>
+    <label>Apps Script-link<input id="vhCalUrl" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label>Adgangsnøgle (ACCESS_KEY)<input id="vhCalKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Mindst 32 tegn"></label>
+    <button id="vhCalSave" type="button" class="primary">Test og gem på denne portal</button>
+    <button id="vhCalCopy" type="button">Kopiér samlet kalenderkode</button>
+    <label>Indsæt samlet kalenderkode (eller link og nøgle på to linjer)
+      <textarea id="vhCalPaste" rows="2" maxlength="10000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="VH-CAL-1.…"></textarea>
+    </label>
+    <button id="vhCalImport" type="button">Udfyld felterne fra kalenderkode</button>
+    <p id="vhCalLocalStatus" role="status"></p>
+    <div id="vhCalCopyFallback" hidden>
+     <label>Kopiér manuelt (hemmelige oplysninger)<textarea id="vhCalCopyText" readonly rows="3" spellcheck="false"></textarea></label>
+     <button id="vhCalHideCopy" type="button">Skjul</button>
+    </div>
+   </section>
+   <section class="vh-cal-section">
+    <h3>Send til en anden portal</h3>
+    <p>Udfyld kalenderen ovenfor. Den behøver ikke blive gemt på din egen portal.</p>
+    <label>Modtagerens sekscifrede kode<input id="vhCalTo" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"></label>
+    <button id="vhCalSend" type="button" class="primary">Send kalenderforbindelse</button>
+    <div id="vhCalSendVerifyBox" hidden>
+     <p>Oplys denne kontrolkode til modtageren, fx over telefonen:</p>
+     <output id="vhCalSendVerify" class="vh-cal-code"></output>
+     <button id="vhCalStopWatch" type="button">Luk statusvisning</button>
+    </div>
+    <p id="vhCalSendStatus" role="status"></p>
+   </section>
+   <section class="vh-cal-section">
+    <h3>Modtag kalenderforbindelse</h3>
+    <p>Opret en engangskode og giv den til den person, du vil modtage fra. Gyldig i op til 10 minutter, mens kalenderadministrationen er åben.</p>
+    <button id="vhCalCreate" type="button" class="primary">Opret modtagekode</button>
+    <div id="vhCalReceiveBox" hidden>
+      <output id="vhCalReceiveCode" class="vh-cal-code"></output>
+      <button id="vhCalCancelReceive" type="button">Annuller modtagelse</button>
+    </div>
+    <div id="vhCalApproveBox" hidden>
+      <p>En kalenderforbindelse er klar. Bed afsenderen om kontrolkoden, og indtast den her. Den nye kalender erstatter en eventuel tidligere forbindelse.</p>
+      <label>Afsenderens kontrolkode<input id="vhCalVerifyInput" type="text" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+      <button id="vhCalApprove" type="button" class="primary">Godkend, test og gem</button>
+      <button id="vhCalReject" type="button">Afvis</button>
+    </div>
+    <p id="vhCalReceiveStatus" role="status"></p>
+   </section>
+   <p class="vh-cal-note">Kalenderkoden giver adgang til kalenderens beskeder. Del den kun med betroede personer. Kodeoverførsel virker på Simply via HTTPS. Brug samme domæne til portal og Beskeder på hver enhed.</p>
+  </div>
+ </div>
+</details>
+<details class="app-card" id="lostDetails"><summary class="backup-summary">Mistet telefon</summary><div class="app-body">
 <label><input type="checkbox" id="lostEnabled"> Vis diskret kontaktknap på forsiden</label>
 <label>Kontaktpersonens navn (valgfrit)<input id="lostContact" maxlength="60" autocomplete="off"></label>
 <label>Telefonnummer<input id="lostNumber" type="tel" inputmode="tel" maxlength="32" autocomplete="off" placeholder="Fx +45 12345678"></label>
@@ -241,7 +329,7 @@
 </div></details><details class="app-card" id="backupDetails"><summary class="backup-summary">Avancerede indstillinger</summary><div class="app-body"><details class="app-card" id="orientationDetails"><summary class="backup-summary">Skærmretning</summary><div class="app-body">
 <label>Enhedstype<select id="deviceProfile"><option value="auto">Automatisk registrering</option><option value="phone">Telefon</option><option value="tablet">Tablet</option></select></label><p id="deviceDetected" class="orientationHelp"></p><div id="orientationOptions"></div><button type="button" id="resetOrientations">Nulstil alle til standard</button>
 <p class="orientationHelp">Standard: Telefon = lodret, undtagen Fjernsyn. Tablet = vandret. Vælg en fast retning for hver app, hvis du ønsker noget andet.</p>
-</div></details><fieldset><legend>Administrationskode</legend><p id="adminPinStatus"></p><label>Ny kode (mindst fire cifre; tom = uændret)<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label></fieldset><h3>Sikkerhedskopi</h3><p>Gem senest gemte portalindstillinger i en fil, fx til en ny telefon eller tablet. Appenes egne billeder, videoer, kontaktpersoner, indstillinger for Mistet telefon, videoopkaldslinks og pinkoden medfølger ikke.</p><div class="actions"><button id="export">Eksportér indstillinger</button><button id="import">Importér indstillinger</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details><div class="actions"><button class="primary" id="save">Gem og afslut</button><button id="cancel">Annuller</button></div><footer>Portal · 1.7.30</footer></main><dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button type="button" id="closeLogin">Annuller</button></div></form></dialog>
+</div></details><fieldset><legend>Administrationskode</legend><p id="adminPinStatus"></p><label>Ny kode (mindst fire cifre; tom = uændret)<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label></fieldset><h3>Sikkerhedskopi</h3><p>Gem senest gemte portalindstillinger i en fil, fx til en ny telefon eller tablet. Appenes egne billeder, videoer, kontaktpersoner, indstillinger for Mistet telefon, videoopkaldslinks og pinkoden medfølger ikke.</p><div class="actions"><button id="export">Eksportér indstillinger</button><button id="import">Importér indstillinger</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details><div class="actions"><button class="primary" id="save">Gem og afslut</button><button id="cancel">Annuller</button></div><footer id="portalVersion">Portal · 1.7.32</footer><footer id="portalHost" style="margin-top:-6px;overflow-wrap:anywhere"></footer></main><dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button type="button" id="closeLogin">Annuller</button></div></form></dialog>
 <dialog id="lostDialog" aria-labelledby="lostTitle">
  <h2 id="lostTitle">Har du fundet telefonen?</h2>
  <form id="lostChallenge">
@@ -293,7 +381,7 @@
   <p id="vhVideo-audioHint" role="status" hidden>Tryk på videobilledet for at aktivere lyden.</p>
   <button id="vhVideo-hangup" type="button">Afslut opkald</button>
  </section>
-</dialog><script src="../vh-faelles/vh-header.js"></script><script>
+</dialog><script src="../vh-faelles/vh-header.js"></script><script src="../vh-faelles/vh-calendar-v1.js"></script><script>
 // TESTFASE: Skift false til true for at kræve den gemte administrationskode igen på alle enheder.
 const REQUIRE_ADMIN_PIN = false;
 const $=id=>document.getElementById(id), KEY='aes-portal-settings-v1';
@@ -301,6 +389,16 @@ const $=id=>document.getElementById(id), KEY='aes-portal-settings-v1';
 const APP_ORIGIN=location.origin;
 const LEGACY_APP_ORIGIN='https://specialminds3-blip.github.io';
 const SIMPLY_PORTAL_ORIGINS=['https://voreshverdagapp.dk','https://www.voreshverdagapp.dk'];
+// Vis den faktiske vært, som denne portal/PWA er åbnet fra.
+function portalHostLabel(hostname){
+ const host=String(hostname||'').toLowerCase();
+ if(host==='voreshverdagapp.dk'||host==='www.voreshverdagapp.dk')return 'Simply';
+ if(host==='github.io'||host.endsWith('.github.io'))return 'GitHub';
+ return 'Anden vært';
+}
+$('portalVersion').textContent='Portal · 1.7.32 · '+portalHostLabel(location.hostname);
+$('portalHost').textContent=location.host||'Lokal fil';
+
 function isVhAppOrigin(origin){
  return origin===APP_ORIGIN || (SIMPLY_PORTAL_ORIGINS.includes(APP_ORIGIN) && (origin===LEGACY_APP_ORIGIN || SIMPLY_PORTAL_ORIGINS.includes(origin)));
 }
@@ -475,14 +573,37 @@ function openFindApp(){
  location.assign(target.href);
 }
 if(settings.titleText==='Portal')settings.titleText='Vores Hverdag';let draft,waiting=null,expandedApp=null;for(const a of settings.apps)delete a.image;
-const MESSAGE_API = 'https://script.google.com/macros/s/AKfycbw3dbtjTVkL6GQAQT8o4E_mKA909kr1tERxvSHm_wtGz-4uPn6fxtyX3pQ4gkGOEx4W/exec';
 const MESSAGE_SEEN_KEY='vh-portal-message-seen-v1';
 let messageSeen=null,messageCurrent=null,messageCount=0,messageBusy=false;
 try{messageSeen=localStorage.getItem(MESSAGE_SEEN_KEY)}catch(e){}
 function isMessageApp(a){try{const u=new URL(a.url);return isVhAppOrigin(u.origin)&&/^\/(?:aes|vh)-beskeder(?:\/|$)/.test(u.pathname)}catch(e){return false}}
 function paintMessageNotice(){const fresh=messageCount>0&&messageCurrent!==null&&messageCurrent!==messageSeen;for(const b of document.querySelectorAll('[data-vh-messages]')){b.classList.toggle('vh-message-new',fresh);b.querySelector('.vh-message-badge').hidden=!fresh;b.setAttribute('aria-label',b.dataset.vhName+(fresh?', nye beskeder':''))}syncMessageReminder()}
 function acknowledgeMessages(){if(messageCurrent===null)return;messageSeen=messageCurrent;try{localStorage.setItem(MESSAGE_SEEN_KEY,messageSeen)}catch(e){}paintMessageNotice()}
-async function checkMessages(){if(messageBusy||document.hidden||$('home').hidden||!settings.apps.some(a=>a.enabled&&isMessageApp(a)))return;messageBusy=true;const c=new AbortController();const timeout=setTimeout(()=>c.abort(),15000);try{const r=await fetch(MESSAGE_API,{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('HTTP');const data=await r.json();if(!Array.isArray(data))throw Error('Format');const items=data.filter(x=>x&&x.title!=null).map(x=>JSON.stringify([String(x.start??'').trim(),String(x.title)])).sort();messageCount=items.length;messageCurrent=JSON.stringify([new Date().toLocaleDateString('en-CA'),items]);if(!messageCount)acknowledgeMessages();paintMessageNotice()}catch(e){/* Keep last known status on network failure. */}finally{clearTimeout(timeout);messageBusy=false}}
+let messageCalendar=window.VHCalendar?.load()||null;
+function resetMessageCalendar(){
+ const latest=window.VHCalendar?.load()||null;
+ if(window.VHCalendar?.same(messageCalendar,latest))return;
+ messageCalendar=latest;messageSeen=null;messageCurrent=null;messageCount=0;
+ try{localStorage.removeItem(MESSAGE_SEEN_KEY)}catch(e){}
+ stopMessageReminder();paintMessageNotice();
+}
+async function checkMessages(){
+ if(messageBusy||document.hidden||$('home').hidden||!settings.apps.some(a=>a.enabled&&isMessageApp(a)))return;
+ resetMessageCalendar();
+ const configuration=messageCalendar;
+ if(!configuration)return;
+ messageBusy=true;
+ try{
+  const data=await window.VHCalendar.request(configuration);
+  if(!window.VHCalendar.same(configuration,window.VHCalendar.load()))return;
+  const items=data.filter(x=>x&&x.title!=null).map(x=>JSON.stringify([String(x.start??'').trim(),String(x.title)])).sort();
+  messageCount=items.length;messageCurrent=JSON.stringify([new Date().toLocaleDateString('en-CA'),items]);
+  if(!messageCount)acknowledgeMessages();paintMessageNotice();
+ }catch(e){/* Bevar seneste kendte status ved et midlertidigt netværksproblem. */}
+ finally{messageBusy=false;}
+}
+window.addEventListener('vh-calendar-changed',()=>{resetMessageCalendar();checkMessages();});
+window.addEventListener('storage',e=>{if(e.key==='vh-beskeder-calendar-v1'){resetMessageCalendar();checkMessages();}});
 // Mistet telefon: regnestykket er en barriere mod fejltryk, ikke en sikkerhedslås.
 const LOST_IDLE_MS=30000;
 let lostTimer=null,lostDeadline=0,lostExpected=null,lostUnlocked=false;
@@ -753,9 +874,9 @@ $('loginForm').onsubmit=e=>{
  if($('pin').value!==settings.pin){$('loginError').textContent='Forkert kode';resetAdminIdle();return;}
  clearAdminIdle();$('pin').value='';$('loginError').textContent='';$('login').close();openAdmin();
 };
-function setAppearance(open){$('appearanceBody').hidden=!open;$('appearanceToggle').setAttribute('aria-expanded',String(open));$('appearanceArrow').textContent=open?'▴':'▾';$('appearanceArrow').setAttribute('aria-label',open?'Fold sammen':'Fold ud')}$('appearanceToggle').onclick=$('appearanceArrow').onclick=()=>{const open=$('appearanceBody').hidden;if(open){expandedApp=null;edit()}setAppearance(open)};function openAdmin(){$('adminPinStatus').textContent=REQUIRE_ADMIN_PIN?'Kodebeskyttelse er aktiv.':'Testfase: Kodebeskyttelse er midlertidigt slået fra. Din gemte kode bevares.';stopMessageReminder();window.VHVideo?.openAdmin();$('lostDetails').open=false;$('networkDetails').open=false;$('touchHelpDetails').open=false;$('orientationDetails').open=false;$('backupDetails').open=false;setAppearance(false);expandedApp=null;draft=structuredClone(settings);renderLostAdmin();renderNetworkAdmin();renderTouchHelpAdmin();renderOrientationOptions();for(const k of ['cols','greetingText','titleText','tileSize','background'])$(k).value=draft[k];for(const k of ['showDate','showClock','showGreeting','speak','compact'])$(k).checked=draft[k];$('newPin').value='';$('notice').textContent='';$('home').hidden=true;$('admin').hidden=false;edit();window.scrollTo(0,0);resetAdminIdle()}function edit(){renderOrientationOptions();const root=$('editApps');root.replaceChildren();draft.apps.forEach((a,i)=>{const f=document.createElement('section');f.className='app-card';const row=document.createElement('div');row.className='app-summary';const toggle=document.createElement('button');toggle.className='app-toggle';toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)');toggle.setAttribute('aria-expanded',String(expandedApp===a));toggle.onclick=()=>{expandedApp=expandedApp===a?null:a;if(expandedApp)setAppearance(false);edit()};const check=document.createElement('input');check.type='checkbox';check.className='visibility-check';check.checked=a.enabled;check.setAttribute('aria-label','Vis '+(a.name||'app')+' på forsiden');check.onchange=()=>{a.enabled=check.checked;toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)')};row.append(check,toggle);for(const [label,delta] of [['↑',-1],['↓',1]]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',delta<0?'Flyt op':'Flyt ned');b.disabled=i+delta<0||i+delta>=draft.apps.length;b.onclick=()=>{[draft.apps[i],draft.apps[i+delta]]=[draft.apps[i+delta],draft.apps[i]];edit()};row.append(b)}f.append(row);if(expandedApp===a){const body=document.createElement('div');body.className='app-body';for(const [key,label,type] of [['name','Navn','text'],['emoji','Ikon (emoji)','text'],['url','URL','url'],['color','Knapfarve','color']]){const lab=document.createElement('label'),inp=document.createElement('input');inp.type=type;if(type==='checkbox'){inp.checked=a[key];lab.append(inp,' '+label)}else{inp.value=a[key];lab.append(label,inp)}inp.oninput=()=>{a[key]=type==='checkbox'?inp.checked:inp.value;renderOrientationOptions();toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)')};body.append(lab);if(key==='url'){const copy=document.createElement('button');copy.textContent='⧉ Kopiér link';copy.onclick=async()=>{if(!inp.value.trim())return;try{if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(inp.value)}catch(e){inp.select();if(!document.execCommand('copy'))throw e}}else{inp.select();if(!document.execCommand('copy'))throw Error()}copy.textContent='✓ Link kopieret';setTimeout(()=>copy.textContent='⧉ Kopiér link',2000)}catch(e){inp.select();copy.textContent='Markér og kopiér manuelt'}};body.append(copy)}}if(isMessageApp(a))appendMessageVoiceAdmin(body);const pos=document.createElement('label');pos.textContent='Placering';const select=document.createElement('select');draft.apps.forEach((_,j)=>{const opt=document.createElement('option');opt.value=j;opt.textContent=String(j+1);select.append(opt)});select.value=i;select.onchange=()=>{draft.apps.splice(i,1);draft.apps.splice(Number(select.value),0,a);edit()};pos.append(select);body.append(pos);const del=document.createElement('button');del.className='danger';del.textContent='Slet app';del.onclick=()=>{if(confirm('Fjern appen fra portalen?')){draft.apps.splice(i,1);expandedApp=null;edit()}};body.append(del);f.append(body)}root.append(f)})}
+function setAppearance(open){$('appearanceBody').hidden=!open;$('appearanceToggle').setAttribute('aria-expanded',String(open));$('appearanceArrow').textContent=open?'▴':'▾';$('appearanceArrow').setAttribute('aria-label',open?'Fold sammen':'Fold ud')}$('appearanceToggle').onclick=$('appearanceArrow').onclick=()=>{const open=$('appearanceBody').hidden;if(open){expandedApp=null;edit()}setAppearance(open)};function openAdmin(){calReset();$('vhCalDetails').open=false;$('adminPinStatus').textContent=REQUIRE_ADMIN_PIN?'Kodebeskyttelse er aktiv.':'Testfase: Kodebeskyttelse er midlertidigt slået fra. Din gemte kode bevares.';stopMessageReminder();window.VHVideo?.openAdmin();$('lostDetails').open=false;$('networkDetails').open=false;$('touchHelpDetails').open=false;$('orientationDetails').open=false;$('backupDetails').open=false;setAppearance(false);expandedApp=null;draft=structuredClone(settings);renderLostAdmin();renderNetworkAdmin();renderTouchHelpAdmin();renderOrientationOptions();for(const k of ['cols','greetingText','titleText','tileSize','background'])$(k).value=draft[k];for(const k of ['showDate','showClock','showGreeting','speak','compact'])$(k).checked=draft[k];$('newPin').value='';$('notice').textContent='';$('home').hidden=true;$('admin').hidden=false;edit();window.scrollTo(0,0);resetAdminIdle()}function edit(){renderOrientationOptions();const root=$('editApps');root.replaceChildren();draft.apps.forEach((a,i)=>{const f=document.createElement('section');f.className='app-card';const row=document.createElement('div');row.className='app-summary';const toggle=document.createElement('button');toggle.className='app-toggle';toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)');toggle.setAttribute('aria-expanded',String(expandedApp===a));toggle.onclick=()=>{expandedApp=expandedApp===a?null:a;if(expandedApp)setAppearance(false);edit()};const check=document.createElement('input');check.type='checkbox';check.className='visibility-check';check.checked=a.enabled;check.setAttribute('aria-label','Vis '+(a.name||'app')+' på forsiden');check.onchange=()=>{a.enabled=check.checked;toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)')};row.append(check,toggle);for(const [label,delta] of [['↑',-1],['↓',1]]){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',delta<0?'Flyt op':'Flyt ned');b.disabled=i+delta<0||i+delta>=draft.apps.length;b.onclick=()=>{[draft.apps[i],draft.apps[i+delta]]=[draft.apps[i+delta],draft.apps[i]];edit()};row.append(b)}f.append(row);if(expandedApp===a){const body=document.createElement('div');body.className='app-body';for(const [key,label,type] of [['name','Navn','text'],['emoji','Ikon (emoji)','text'],['url','URL','url'],['color','Knapfarve','color']]){const lab=document.createElement('label'),inp=document.createElement('input');inp.type=type;if(type==='checkbox'){inp.checked=a[key];lab.append(inp,' '+label)}else{inp.value=a[key];lab.append(label,inp)}inp.oninput=()=>{a[key]=type==='checkbox'?inp.checked:inp.value;renderOrientationOptions();toggle.textContent=(a.emoji||'📱')+' '+(a.name||'Ny app')+(a.enabled?'':' (skjult)')};body.append(lab);if(key==='url'){const copy=document.createElement('button');copy.textContent='⧉ Kopiér link';copy.onclick=async()=>{if(!inp.value.trim())return;try{if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(inp.value)}catch(e){inp.select();if(!document.execCommand('copy'))throw e}}else{inp.select();if(!document.execCommand('copy'))throw Error()}copy.textContent='✓ Link kopieret';setTimeout(()=>copy.textContent='⧉ Kopiér link',2000)}catch(e){inp.select();copy.textContent='Markér og kopiér manuelt'}};body.append(copy)}}if(isMessageApp(a))appendMessageVoiceAdmin(body);const pos=document.createElement('label');pos.textContent='Placering';const select=document.createElement('select');draft.apps.forEach((_,j)=>{const opt=document.createElement('option');opt.value=j;opt.textContent=String(j+1);select.append(opt)});select.value=i;select.onchange=()=>{draft.apps.splice(i,1);draft.apps.splice(Number(select.value),0,a);edit()};pos.append(select);body.append(pos);const del=document.createElement('button');del.className='danger';del.textContent='Slet app';del.onclick=()=>{if(confirm('Fjern appen fra portalen?')){draft.apps.splice(i,1);expandedApp=null;edit()}};body.append(del);f.append(body)}root.append(f)})}
 
-function exitAdmin(){clearAdminIdle();if($('admin').contains(document.activeElement))document.activeElement.blur();$('newPin').value='';$('wifiPin').value='';window.VHVideo?.closeScanner?.();$('admin').hidden=true;$('home').hidden=false;render();window.scrollTo(0,0);offerUpdate()}$('cancel').onclick=exitAdmin;$('save').onclick=()=>{for(const a of draft.apps){try{const u=new URL(a.url);if(u.protocol!=='https:'||!a.name.trim())throw Error();a.url=u.href}catch(e){$('notice').textContent='Alle apps skal have et navn og en gyldig HTTPS-adresse.';$('notice').scrollIntoView();return}}const pin=$('newPin').value;if(pin&&!/^\d{4,12}$/.test(pin)){$('notice').textContent='Koden skal være 4–12 cifre.';$('notice').scrollIntoView();return}if(!collectLostAdmin())return;draft.messageVoice=normalMessageVoice(draft.messageVoice);draft.network=normalNetwork(draft.network);draft.touchHelp=collectTouchHelpAdmin();if(pin)draft.pin=pin;draft.titleText=$('titleText').value.trim()||'Vores Hverdag';draft.cols=Number($('cols').value);draft.tileSize=$('tileSize').value;draft.background=$('background').value;draft.greetingText=$('greetingText').value;for(const k of ['showDate','showClock','showGreeting','speak','compact'])draft[k]=$(k).checked;try{localStorage.setItem(KEY,JSON.stringify(draft));settings=draft;paintNetwork();maybeNetworkVoice();exitAdmin()}catch(e){$('notice').textContent='Kunne ikke gemme indstillinger. Kontrollér lagerplads.'}};
+function exitAdmin(){calReset();$('vhCalDetails').open=false;clearAdminIdle();if($('admin').contains(document.activeElement))document.activeElement.blur();$('newPin').value='';$('wifiPin').value='';window.VHVideo?.closeScanner?.();$('admin').hidden=true;$('home').hidden=false;render();checkMessages();window.scrollTo(0,0);offerUpdate()}$('cancel').onclick=exitAdmin;$('save').onclick=()=>{for(const a of draft.apps){try{const u=new URL(a.url);if(u.protocol!=='https:'||!a.name.trim())throw Error();a.url=u.href}catch(e){$('notice').textContent='Alle apps skal have et navn og en gyldig HTTPS-adresse.';$('notice').scrollIntoView();return}}const pin=$('newPin').value;if(pin&&!/^\d{4,12}$/.test(pin)){$('notice').textContent='Koden skal være 4–12 cifre.';$('notice').scrollIntoView();return}if(!collectLostAdmin())return;draft.messageVoice=normalMessageVoice(draft.messageVoice);draft.network=normalNetwork(draft.network);draft.touchHelp=collectTouchHelpAdmin();if(pin)draft.pin=pin;draft.titleText=$('titleText').value.trim()||'Vores Hverdag';draft.cols=Number($('cols').value);draft.tileSize=$('tileSize').value;draft.background=$('background').value;draft.greetingText=$('greetingText').value;for(const k of ['showDate','showClock','showGreeting','speak','compact'])draft[k]=$(k).checked;try{localStorage.setItem(KEY,JSON.stringify(draft));settings=draft;paintNetwork();maybeNetworkVoice();exitAdmin()}catch(e){$('notice').textContent='Kunne ikke gemme indstillinger. Kontrollér lagerplads.'}};
 
 $('export').onclick=()=>{const {pin,deviceProfile,lostPhone,...backup}=settings;const blob=new Blob([JSON.stringify({format:'aes-portal-backup',version:1,settings:backup},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vh-portal-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);$('notice').textContent='Sikkerhedskopi af senest gemte indstillinger klar. Pinkoden og Mistet telefon medfølger ikke.'};
 $('import').onclick=()=>{$('backupFile').value='';$('backupFile').click()};
@@ -1184,6 +1305,160 @@ $('touchHelpTest').onclick=()=>{
  if(!playNetworkSpeech(collectTouchHelpAdmin().text,status)&&!status.textContent)
   status.textContent='Vent til den aktuelle oplæsning eller samtale er afsluttet, og prøv igen.';
 };
+const CAL_SCRIPT_SOURCE="const TZ = 'Europe/Copenhagen';\n\nfunction doGet() {\n  return jsonResponse({ok: false, error: 'Adgang afvist'});\n}\n\nfunction doPost(e) {\n  try {\n    const properties = PropertiesService.getScriptProperties();\n    const calendarId = properties.getProperty('CALENDAR_ID');\n    const accessKey = properties.getProperty('ACCESS_KEY');\n    const request = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    if (!accessKey || typeof request.key !== 'string' || request.key !== accessKey) {\n      return jsonResponse({ok: false, error: 'Adgang afvist'});\n    }\n    const selectedDate = request.date || Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');\n    if (typeof selectedDate !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(selectedDate)) {\n      return jsonResponse({ok: false, error: 'Ugyldig dato'});\n    }\n    const day = Utilities.parseDate(selectedDate + ' 12:00', TZ, 'yyyy-MM-dd HH:mm');\n    if (Utilities.formatDate(day, TZ, 'yyyy-MM-dd') !== selectedDate) {\n      return jsonResponse({ok: false, error: 'Ugyldig dato'});\n    }\n    const calendar = CalendarApp.getCalendarById(calendarId);\n    if (!calendar) {\n      return jsonResponse({ok: false, error: 'Kalenderen kunne ikke findes'});\n    }\n    const events = calendar.getEventsForDay(day)\n      .filter(event => !event.isAllDayEvent())\n      .sort((a, b) => a.getStartTime() - b.getStartTime());\n    const messages = events.map(event => ({\n      id: event.getId(),\n      start: Utilities.formatDate(event.getStartTime(), TZ, 'HH:mm'),\n      title: event.getTitle()\n    }));\n    return jsonResponse(messages);\n  } catch (error) {\n    return jsonResponse({ok: false, error: 'Kalenderen kunne ikke indlæses'});\n  }\n}\n\nfunction jsonResponse(data) {\n  return ContentService.createTextOutput(JSON.stringify(data))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n";
+// Kalenderdeling: afgrænset til denne del af administrationen.
+let calGeneration=0,calController=null,calReceiver=null,calSender=null,calBusy=false,calUnlocked=false;
+function calStatus(id,text){$(id).textContent=text;}
+function calActive(g){return g===calGeneration&&calUnlocked&&!$('admin').hidden&&$('vhCalDetails').open;}
+function calApi(){if(!window.VHCalendar)throw Error('Kalendermodulet mangler. Kontrollér filerne på Simply.');return window.VHCalendar;}
+function calHideCopy(){$('vhCalCopyText').value='';$('vhCalCopyFallback').hidden=true;}
+function calRefresh(){
+ const v=window.VHCalendar?.load();
+ $('vhCalUrl').value=v?.url||'';$('vhCalKey').value='';
+ calStatus('vhCalSaved',v?'Denne portal har en gemt kalender. Lad adgangsnøglen stå tom for at genbruge den.':'Ingen kalender tilsluttet på denne portal.');
+}
+function calFields(){
+ const api=calApi(),old=api.load(),url=$('vhCalUrl').value.trim(),key=$('vhCalKey').value.trim()||(old?.url===url?old.key:'');
+ return api.validate(url,key);
+}
+function calReceiverClear(){
+ if(calReceiver)clearTimeout(calReceiver.timer);
+ calReceiver=null;$('vhCalReceiveBox').hidden=true;$('vhCalApproveBox').hidden=true;$('vhCalReceiveCode').textContent='';$('vhCalVerifyInput').value='';$('vhCalCreate').disabled=false;
+}
+function calSenderClear(){
+ if(calSender)clearTimeout(calSender.timer);
+ calSender=null;$('vhCalSendVerifyBox').hidden=true;$('vhCalSendVerify').textContent='';$('vhCalSend').disabled=false;
+}
+function calCancelRemote(r){if(r&&!r.saved)window.VHCalendar?.relay('cancel',{code:r.code,token:r.token}).catch(()=>{});}
+function calReset(){
+ ++calGeneration;calUnlocked=false;calController?.abort();calController=null;calBusy=false;
+ const r=calReceiver;calReceiverClear();calCancelRemote(r);calSenderClear();
+ for(const id of ['vhCalPin','vhCalUrl','vhCalKey','vhCalPaste','vhCalTo'])$(id).value='';
+ for(const id of ['vhCalSave','vhCalSend','vhCalCreate','vhCalApprove','vhCalImport','vhCalCopy'])$(id).disabled=false;
+ for(const id of ['vhCalLockStatus','vhCalLocalStatus','vhCalSendStatus','vhCalReceiveStatus'])calStatus(id,'');
+ $('vhCalContent').hidden=true;$('vhCalLock').hidden=false;$('vhCalGuide').open=false;calHideCopy();
+}
+$('vhCalDetails').addEventListener('toggle',()=>{if(!$('vhCalDetails').open)calReset();});
+window.addEventListener('pagehide',calReset);
+$('vhCalUnlock').onclick=()=>{
+ const pin=$('vhCalPin').value;$('vhCalPin').value='';
+ if(pin!==String(settings.pin||'1234')){calStatus('vhCalLockStatus','Forkert administrationskode.');return;}
+ calUnlocked=true;$('vhCalLock').hidden=true;$('vhCalContent').hidden=false;calRefresh();
+ if(!window.VHCalendar?.relayAvailable())calStatus('vhCalReceiveStatus','Kodeoverførsel virker på Simply via HTTPS. Kopiér evt. den samlede kalenderkode i stedet.');
+};
+$('vhCalPin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('vhCalUnlock').click();}});
+function calShowError(id,e){calStatus(id,e?.message||'Noget gik galt. Prøv igen.');}
+async function calWork(id,button,fn){
+ if(calBusy||!calUnlocked)return;
+ const g=calGeneration,c=new AbortController();calController=c;calBusy=true;$(button).disabled=true;
+ try{await fn(g,c.signal);}catch(e){if(calActive(g))calShowError(id,e);}
+ finally{if(g===calGeneration){calController=null;calBusy=false;$(button).disabled=false;if(calReceiver)$('vhCalCreate').disabled=true;if(calSender)$('vhCalSend').disabled=true;}}
+}
+async function calCopyText(text,success){
+ const g=calGeneration;calHideCopy();
+ if(await calApi().copy(text)){if(calActive(g))calStatus('vhCalLocalStatus',success);}
+ else if(calActive(g)){$('vhCalCopyText').value=text;$('vhCalCopyFallback').hidden=false;$('vhCalCopyText').focus();$('vhCalCopyText').select();calStatus('vhCalLocalStatus','Markér og kopiér teksten manuelt. Skjul den bagefter.');}
+}
+$('vhCalHideCopy').onclick=calHideCopy;
+$('vhCalCopy').onclick=async()=>{try{await calCopyText(calApi().pack(calFields()),'Samlet kalenderkode kopieret. Del den kun privat.');}catch(e){calShowError('vhCalLocalStatus',e);}};
+$('vhCalCopyScript').onclick=async()=>{try{await calCopyText(CAL_SCRIPT_SOURCE,'Apps Script-koden er kopieret.');}catch(e){calShowError('vhCalLocalStatus',e);}};
+$('vhCalNewKey').onclick=async()=>{
+ if(!confirm('Opret en NY nøgle? Brug kun denne, hvis du vil oprette en ny kalenderforbindelse. Ændrer du ACCESS_KEY i et eksisterende script, stopper gamle forbindelser.'))return;
+ try{const key=calApi().generateAccessKey();$('vhCalKey').value=key;await calCopyText(key,'Ny nøgle kopieret. Indsæt den som ACCESS_KEY i Apps Script.');}catch(e){calShowError('vhCalLocalStatus',e);}
+};
+$('vhCalImport').onclick=()=>{
+ try{const v=calApi().unpack($('vhCalPaste').value);$('vhCalUrl').value=v.url;$('vhCalKey').value=v.key;$('vhCalPaste').value='';calStatus('vhCalLocalStatus','Felterne er udfyldt. Vælg Test og gem, eller send forbindelsen til en anden portal.');}
+ catch(e){calShowError('vhCalLocalStatus',e);}
+};
+$('vhCalSave').onclick=()=>calWork('vhCalLocalStatus','vhCalSave',async(g,signal)=>{
+ const v=calFields();calStatus('vhCalLocalStatus','Tester kalenderen…');await calApi().request(v,signal);
+ if(!calActive(g))return;
+ calApi().save(v);calRefresh();calHideCopy();calStatus('vhCalLocalStatus','Kalenderforbindelsen virker og er gemt på denne portal.');
+});
+$('vhCalSend').onclick=()=>calWork('vhCalSendStatus','vhCalSend',async(g,signal)=>{
+ if(calSender)return;
+ const api=calApi(),code=$('vhCalTo').value.trim(),v=calFields();
+ if(!/^\d{6}$/.test(code))throw Error('Indtast modtagerens sekscifrede kode.');
+ calStatus('vhCalSendStatus','Tester kalenderen…');await api.request(v,signal);
+ if(!calActive(g))return;
+ calStatus('vhCalSendStatus','Forbinder med modtageren…');
+ const dest=await api.relay('lookup',{code},signal);
+ const encrypted=await api.encrypt(v,dest.pub,code),token=api.randomToken();
+ if(!calActive(g))return;
+ await api.relay('send',{code,token,payload:encrypted.payload},signal);
+ if(!calActive(g))return;
+ const s={code,token,expires:Date.now()+600000,timer:null};calSender=s;
+ $('vhCalTo').value='';$('vhCalSendVerify').textContent=encrypted.verify;$('vhCalSendVerifyBox').hidden=false;
+ calStatus('vhCalSendStatus','Sendt krypteret. Afventer modtagerens godkendelse.');
+ calPollSender(s,g);
+});
+async function calPollSender(s,g){
+ if(!calActive(g)||calSender!==s)return;
+ if(Date.now()>s.expires){calSenderClear();calStatus('vhCalSendStatus','Tiden er udløbet. Ingen kvittering modtaget.');return;}
+ try{
+  const v=await calApi().relay('senderStatus',{code:s.code,token:s.token});
+  if(!calActive(g)||calSender!==s)return;
+  if(v.status==='accepted'||v.status==='rejected'){
+   calSenderClear();calStatus('vhCalSendStatus',v.status==='accepted'?'Modtageren har godkendt, testet og gemt kalenderen.':'Modtageren afviste eller annullerede overførslen.');return;
+  }
+  calStatus('vhCalSendStatus','Sendt krypteret. Afventer modtagerens godkendelse.');
+ }catch(e){if(!calActive(g)||calSender!==s)return;if(e.status===404){calSenderClear();calStatus('vhCalSendStatus','Koden er udløbet. Ingen kvittering modtaget.');return;}calStatus('vhCalSendStatus','Afventer kvittering. Prøver igen…');}
+ s.timer=setTimeout(()=>calPollSender(s,g),3500);
+}
+$('vhCalStopWatch').onclick=()=>{calSenderClear();calStatus('vhCalSendStatus','Statusvisningen er lukket. Den allerede sendte overførsel kan stadig godkendes hos modtageren.');};
+$('vhCalCreate').onclick=()=>calWork('vhCalReceiveStatus','vhCalCreate',async(g,signal)=>{
+ if(calReceiver)return;
+ const api=calApi();if(!api.relayAvailable())throw Error('Kodeoverførsel kræver Simply via HTTPS.');
+ calStatus('vhCalReceiveStatus','Opretter engangskode…');
+ const pair=await api.keyPair(),token=api.randomToken(),pub=await api.pub(pair);
+ if(!calActive(g))return;
+ const v=await api.relay('create',{token,pub},signal);
+ const r={code:v.code,token,pair,expires:Date.now()+600000,timer:null,pending:null,attempts:0,saved:false};
+ if(!calActive(g)){calCancelRemote(r);return;}
+ calReceiver=r;$('vhCalReceiveCode').textContent=r.code;$('vhCalReceiveBox').hidden=false;
+ calStatus('vhCalReceiveStatus','Afventer kalenderforbindelse. Hold administrationen åben.');calPollReceiver(r,g);
+});
+async function calPollReceiver(r,g){
+ if(!calActive(g)||calReceiver!==r)return;
+ if(Date.now()>r.expires){calReceiverClear();calCancelRemote(r);calStatus('vhCalReceiveStatus','Koden er udløbet. Opret en ny.');return;}
+ if(r.pending){r.timer=setTimeout(()=>calPollReceiver(r,g),1000);return;}
+ try{
+  const v=await calApi().relay('receive',{code:r.code,token:r.token});
+  if(!calActive(g)||calReceiver!==r)return;
+  if(v.status==='pending'){
+   try{r.pending=await calApi().decrypt(v.payload,r.pair.privateKey,r.code);}
+   catch(e){calReceiverClear();calCancelRemote(r);calStatus('vhCalReceiveStatus','Overførslen kunne ikke dekrypteres. Opret en ny kode.');return;}
+   if(!calActive(g)||calReceiver!==r)return;
+   $('vhCalApproveBox').hidden=false;calStatus('vhCalReceiveStatus','Kalender modtaget. Afventer din godkendelse.');
+  }else if(v.status==='waiting')calStatus('vhCalReceiveStatus','Afventer kalenderforbindelse.');
+  else{calReceiverClear();calStatus('vhCalReceiveStatus','Overførslen er afsluttet.');return;}
+ }catch(e){if(!calActive(g)||calReceiver!==r)return;if(e.status===404){calReceiverClear();calStatus('vhCalReceiveStatus','Koden er udløbet. Opret en ny.');return;}calStatus('vhCalReceiveStatus','Ingen forbindelse til serveren. Prøver igen…');}
+ if(calActive(g)&&calReceiver===r)r.timer=setTimeout(()=>calPollReceiver(r,g),2500);
+}
+function calReject(){
+ const r=calReceiver;if(!r)return;
+ if(calBusy)calController?.abort();
+ calReceiverClear();calCancelRemote(r);calStatus('vhCalReceiveStatus','Modtagelse annulleret. Ingen kalender er ændret.');
+}
+$('vhCalCancelReceive').onclick=$('vhCalReject').onclick=calReject;
+$('vhCalApprove').onclick=()=>calWork('vhCalReceiveStatus','vhCalApprove',async(g,signal)=>{
+ const r=calReceiver;if(!r?.pending)throw Error('Der er ingen kalender at godkende.');
+ if(Date.now()>r.expires)throw Error('Koden er udløbet. Opret en ny.');
+ const entered=$('vhCalVerifyInput').value.trim();$('vhCalVerifyInput').value='';
+ if(entered!==r.pending.verify){
+  if(++r.attempts>=5){calReceiverClear();calCancelRemote(r);throw Error('For mange forkerte kontrolkoder. Opret en ny modtagekode.');}
+  throw Error('Forkert kontrolkode. Bed afsenderen gentage den.');
+ }
+ calStatus('vhCalReceiveStatus','Tester den modtagne kalender…');
+ await calApi().request(r.pending.calendar,signal);
+ if(!calActive(g)||calReceiver!==r||signal.aborted)return;
+ if(Date.now()>r.expires)throw Error('Koden er udløbet. Opret en ny.');
+ calApi().save(r.pending.calendar);r.saved=true;calRefresh();calHideCopy();calReceiverClear();
+ calStatus('vhCalReceiveStatus','Kalenderforbindelsen virker og er gemt. Sender kvittering…');
+ try{await calApi().relay('finish',{code:r.code,token:r.token,result:'accepted'},signal);if(calActive(g))calStatus('vhCalReceiveStatus','Kalenderen er tilsluttet. Afsenderen har fået kvittering.');}
+ catch(e){if(calActive(g))calStatus('vhCalReceiveStatus','Kalenderen er tilsluttet, men kvitteringen kunne ikke sendes. Giv afsenderen besked.');}
+});
+
 render();setInterval(clock,1000);checkMessages();setInterval(checkMessages,30000);setInterval(syncMessageReminder,1000);
 startNetworkMonitor();
 
