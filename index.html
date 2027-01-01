@@ -241,7 +241,7 @@
 </div></details><details class="app-card" id="backupDetails"><summary class="backup-summary">Avancerede indstillinger</summary><div class="app-body"><details class="app-card" id="orientationDetails"><summary class="backup-summary">Skærmretning</summary><div class="app-body">
 <label>Enhedstype<select id="deviceProfile"><option value="auto">Automatisk registrering</option><option value="phone">Telefon</option><option value="tablet">Tablet</option></select></label><p id="deviceDetected" class="orientationHelp"></p><div id="orientationOptions"></div><button type="button" id="resetOrientations">Nulstil alle til standard</button>
 <p class="orientationHelp">Standard: Telefon = lodret, undtagen Fjernsyn. Tablet = vandret. Vælg en fast retning for hver app, hvis du ønsker noget andet.</p>
-</div></details><fieldset><legend>Administrationskode</legend><p id="adminPinStatus"></p><label>Ny kode (mindst fire cifre; tom = uændret)<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label></fieldset><h3>Sikkerhedskopi</h3><p>Gem senest gemte portalindstillinger i en fil, fx til en ny telefon eller tablet. Appenes egne billeder, videoer, kontaktpersoner, indstillinger for Mistet telefon, videoopkaldslinks og pinkoden medfølger ikke.</p><div class="actions"><button id="export">Eksportér indstillinger</button><button id="import">Importér indstillinger</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details><div class="actions"><button class="primary" id="save">Gem og afslut</button><button id="cancel">Annuller</button></div><footer>Portal · 1.7.29</footer></main><dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button type="button" id="closeLogin">Annuller</button></div></form></dialog>
+</div></details><fieldset><legend>Administrationskode</legend><p id="adminPinStatus"></p><label>Ny kode (mindst fire cifre; tom = uændret)<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label></fieldset><h3>Sikkerhedskopi</h3><p>Gem senest gemte portalindstillinger i en fil, fx til en ny telefon eller tablet. Appenes egne billeder, videoer, kontaktpersoner, indstillinger for Mistet telefon, videoopkaldslinks og pinkoden medfølger ikke.</p><div class="actions"><button id="export">Eksportér indstillinger</button><button id="import">Importér indstillinger</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details><div class="actions"><button class="primary" id="save">Gem og afslut</button><button id="cancel">Annuller</button></div><footer>Portal · 1.7.30</footer></main><dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button type="button" id="closeLogin">Annuller</button></div></form></dialog>
 <dialog id="lostDialog" aria-labelledby="lostTitle">
  <h2 id="lostTitle">Har du fundet telefonen?</h2>
  <form id="lostChallenge">
@@ -767,27 +767,10 @@ let reloading=false,deferredPortalReload=false;function offerUpdate(){if(window.
 let vhSpeechOwner = null;
 let vhNameTimer=null;
 let vhOpeningUtterance=null;
-// Beskeder: aktiver browserens talesyntese i selve brugerens tryk.
-// Appen sender den faktiske kalendertekst, når den er indlæst.
+// Alle apps følger portalens fælles indstilling for navneoplæsning.
 function vhPrepareAppSpeech(a,target){
     vhCancelName();
-    let automatic=false;
-    try{
-        automatic=target.origin===location.origin && /^\/vh-beskeder(?:\/|$)/.test(target.pathname)
-            && JSON.parse(localStorage.getItem('vh-beskeder-speech-v1')||'null')?.auto===true;
-    }catch(e){}
-    if(!automatic){if(settings.speak)vhScheduleName(a.name);return;}
-    // Ingen forsinket navneoplæsning, som kan afbryde kalenderen.
-    if(vhHasFully())return;
-    if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function')return;
-    target.searchParams.set('vhAutoSpeech','1');
-    try{
-        const u=new SpeechSynthesisUtterance(a.name||'Beskeder');
-        vhOpeningUtterance=u;u.lang='da-DK';u.rate=.9;
-        const done=()=>{if(vhOpeningUtterance===u)vhOpeningUtterance=null};
-        u.onend=u.onerror=done;
-        speechSynthesis.speak(u);
-    }catch(e){vhOpeningUtterance=null;}
+    if(settings.speak)vhScheduleName(a.name);
 }
 function vhCancelName(){clearTimeout(vhNameTimer);vhNameTimer=null;}
 function vhScheduleName(text){vhCancelName();vhNameTimer=setTimeout(()=>{vhNameTimer=null;if(!$('viewer').hidden && !vhSpeechOwner)vhSpeakName(text);},1500);}
