@@ -226,7 +226,8 @@
 <h3>Advarsel ved mistet internetforbindelse</h3>
 <label><input type="checkbox" id="networkBanner"> Vis advarselsbanner øverst på skærmen</label>
 <label><input type="checkbox" id="networkSound"> Afspil en dansk talebesked én gang</label>
-<p class="orientationHelp">Gælder Android og iPad. Advarslen vises efter mindst 15 sekunder uden forbindelse. Banneret fjernes automatisk, når forbindelsen er tilbage. Lyden gentages ikke under samme udfald.</p>
+<p id="networkBrowserNote" class="orientationHelp">Ved brug af portalen i en browser vises advarslen efter mindst 15 sekunder uden forbindelse. Banneret fjernes automatisk, når forbindelsen er tilbage. Lyden gentages ikke under samme udfald.</p>
+<p id="networkNativeNote" class="orientationHelp" hidden>Android-appen styrer selv banneret og talebeskeden på denne enhed. Derfor vises portalens ekstra advarsel ikke. Forbindelsesstatus ovenfor kontrolleres stadig automatisk.</p>
 <button type="button" id="networkTestSound">Test talebesked</button>
 <p id="networkTestFeedback" role="status" class="orientationHelp"></p>
 </div></details><details class="app-card" id="touchHelpDetails"><summary class="backup-summary">Tilgængelighed – hjælp ved berøring</summary><div class="app-body">
@@ -240,7 +241,7 @@
 </div></details><details class="app-card" id="backupDetails"><summary class="backup-summary">Avancerede indstillinger</summary><div class="app-body"><details class="app-card" id="orientationDetails"><summary class="backup-summary">Skærmretning</summary><div class="app-body">
 <label>Enhedstype<select id="deviceProfile"><option value="auto">Automatisk registrering</option><option value="phone">Telefon</option><option value="tablet">Tablet</option></select></label><p id="deviceDetected" class="orientationHelp"></p><div id="orientationOptions"></div><button type="button" id="resetOrientations">Nulstil alle til standard</button>
 <p class="orientationHelp">Standard: Telefon = lodret, undtagen Fjernsyn. Tablet = vandret. Vælg en fast retning for hver app, hvis du ønsker noget andet.</p>
-</div></details><fieldset><legend>Administrationskode</legend><p id="adminPinStatus"></p><label>Ny kode (mindst fire cifre; tom = uændret)<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label></fieldset><h3>Sikkerhedskopi</h3><p>Gem senest gemte portalindstillinger i en fil, fx til en ny telefon eller tablet. Appenes egne billeder, videoer, kontaktpersoner, indstillinger for Mistet telefon, videoopkaldslinks og pinkoden medfølger ikke.</p><div class="actions"><button id="export">Eksportér indstillinger</button><button id="import">Importér indstillinger</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details><div class="actions"><button class="primary" id="save">Gem og afslut</button><button id="cancel">Annuller</button></div><footer>Portal · 1.7.28</footer></main><dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button type="button" id="closeLogin">Annuller</button></div></form></dialog>
+</div></details><fieldset><legend>Administrationskode</legend><p id="adminPinStatus"></p><label>Ny kode (mindst fire cifre; tom = uændret)<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label></fieldset><h3>Sikkerhedskopi</h3><p>Gem senest gemte portalindstillinger i en fil, fx til en ny telefon eller tablet. Appenes egne billeder, videoer, kontaktpersoner, indstillinger for Mistet telefon, videoopkaldslinks og pinkoden medfølger ikke.</p><div class="actions"><button id="export">Eksportér indstillinger</button><button id="import">Importér indstillinger</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details><div class="actions"><button class="primary" id="save">Gem og afslut</button><button id="cancel">Annuller</button></div><footer>Portal · 1.7.29</footer></main><dialog id="login"><form id="loginForm"><h2>Administration</h2><label>Indtast kode<input id="pin" type="password" inputmode="numeric" required></label><p id="loginError" role="alert"></p><div class="actions"><button class="primary" type="submit">Åbn</button><button type="button" id="closeLogin">Annuller</button></div></form></dialog>
 <dialog id="lostDialog" aria-labelledby="lostTitle">
  <h2 id="lostTitle">Har du fundet telefonen?</h2>
  <form id="lostChallenge">
@@ -895,7 +896,7 @@ function stopMessageReminder(){
 }
 function syncMessageReminder(){
  if(!messageReminderAllowed()){stopMessageReminder();return;}
- if(networkSpeech||(networkState==='offline'&&!networkAnnounced&&settings.network.sound)||messageReminder||vhSpeechOwner||vhNameTimer||Date.now()<messageReminderNext)return;
+ if(networkSpeech||(networkState==='offline'&&!networkAnnounced&&settings.network.sound&&!nativeOwnsNetworkWarning())||messageReminder||vhSpeechOwner||vhNameTimer||Date.now()<messageReminderNext)return;
  const config=settings.messageVoice;
  let speech;
  try{speech=window.speechSynthesis;if(speech&&(speech.speaking||speech.pending))return;}catch(e){}
@@ -974,11 +975,14 @@ function rememberNetwork(){
 function isAndroidNetworkDevice(){
  return /Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android'||typeof window.fully!=='undefined';
 }
+// The native Vores Hverdag app declares that it already owns network alerts.
+// Do not confuse Fully Kiosk or a normal Android browser with our native app.
+function nativeOwnsNetworkWarning(){return window.VHNativeNetwork===true;}
 function networkTitle(){
  return navigator.onLine===false?'Internetforbindelsen er mistet':'Internetforbindelsen kan ikke bekræftes';
 }
 function paintNetwork(){
- const show=networkState==='offline'&&settings.network.banner;
+ const show=networkState==='offline'&&settings.network.banner&&!nativeOwnsNetworkWarning();
  for(const el of document.querySelectorAll('.vh-network-banner')){
   const strong=el.querySelector('strong');
   if(strong.textContent!==networkTitle())strong.textContent=networkTitle();
@@ -994,6 +998,11 @@ function renderNetworkAdmin(){
  draft.network=normalNetwork(draft.network);
  $('networkBanner').checked=draft.network.banner;
  $('networkSound').checked=draft.network.sound;
+ const nativeWarning=nativeOwnsNetworkWarning();
+ $('networkBanner').disabled=nativeWarning;
+ $('networkSound').disabled=nativeWarning;
+ $('networkBrowserNote').hidden=nativeWarning;
+ $('networkNativeNote').hidden=!nativeWarning;
  const android=isAndroidNetworkDevice();
  $('wifiOpen').disabled=!android;
  $('wifiPinLabel').hidden=!android;$('wifiPin').value='';
@@ -1055,7 +1064,7 @@ function playNetworkSpeech(text,feedback){
  }
 }
 function maybeNetworkVoice(){
- if(networkState!=='offline'||networkAnnounced||!settings.network.sound||document.hidden)return;
+ if(nativeOwnsNetworkWarning()||networkState!=='offline'||networkAnnounced||!settings.network.sound||document.hidden)return;
  if(networkSpeech||vhSpeechOwner||messageReminder||vhNameTimer||window.VHVideo?.isBusy())return;
  try{if(window.speechSynthesis?.speaking||window.speechSynthesis?.pending)return}catch(e){}
  // Markér forsøget før oplæsning: også ved fejl eller en genindlæsning under udfaldet.
